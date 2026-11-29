@@ -113,7 +113,7 @@ npm run dev -- --logs info --log-format json
 npm run dev -- --logs info --log-url "example.com"
 ```
 
-MCP: `extension_logs`.
+MCP: `extension_logs_read`.
 
 ## Acting on the running extension
 
@@ -140,7 +140,7 @@ Firefox/MV2 its default stays `background`.
 
 MCP equivalents: `extension_open`, `extension_eval`,
 `extension_storage_read` and `extension_storage_write` (`chrome.storage`), `extension_reload` (reload extension or tab),
-`extension_list_extensions` (Chromium, read-only).
+`extension_installed_read` (Chromium, read-only).
 
 Replayed triggers carry no user gesture: `activeTab` is not granted and the
 result reports `gesture: false` (plus a warning when the manifest declares
@@ -234,7 +234,7 @@ extension_assert
 ```
 
 Start the session with `extension_dev` first. Use `extension_inspect` or
-`extension_logs` when you want the raw reading rather than a verdict.
+`extension_logs_read` when you want the raw reading rather than a verdict.
 
 ### The three outcomes
 
@@ -299,7 +299,7 @@ extension doctor --output json        # machine-readable
 The `extras` group is listed only when `extras` is in `--features`, as in
 `--features=local,platform,extras`: `extension_storage_read`,
 `extension_storage_write`, `extension_reload`, `extension_wait`,
-`extension_list_extensions`, `extension_analyze`,
+`extension_installed_read`, `extension_analyze`,
 `extension_browsers_read`, `extension_browsers_install`,
 `extension_network_read`, `extension_network_stub` and
 `extension_theme_verify`. When one is missing or answers

@@ -36,16 +36,16 @@ Two companions do the heavy lifting. Prefer them over guessing:
   that has none, because the shell will not tell you it was never there. No
   `extension` command exists for `extension_assert`, `extension_auth_read`,
   `extension_auth_login`, `extension_project_create`,
-  `extension_workspace_create`, `extension_release_status`,
+  `extension_workspace_create`, `extension_release_read`,
   `extension_release_promote`, `extension_builds_read`,
   `extension_builds_download`, `extension_builds_act`,
   `extension_workspace_read`, `extension_workspace_configure`,
-  `extension_submit`, `extension_submit_read`, `extension_approvals_request`,
+  `extension_submit`, `extension_submission_read`, `extension_approvals_request`,
   `extension_approvals_read`, `extension_approvals_revoke`,
   `extension_preview_web`, `extension_docs_search`,
   `extension_shares_read`, `extension_shares_manage`, `extension_stop`,
-  `extension_list_extensions`, `extension_templates`,
-  `extension_add_feature`, `extension_manifest_validate`,
+  `extension_installed_read`, `extension_templates_read`,
+  `extension_feature_plan`, `extension_manifest_validate`,
   `extension_analyze`, `extension_dom_snapshot`, `extension_screenshot`,
   `extension_element_read`, `extension_element_act`,
   `extension_network_read`, `extension_network_stub` or
@@ -59,7 +59,7 @@ Two companions do the heavy lifting. Prefer them over guessing:
    manifest.** Whatever the ask says ("create", "build", "make an extension
    that ...") and however small it looks, run
    `npx extension@latest create <name> --template=<slug>` (MCP:
-   `extension_templates`, `extension_create`) and edit what it wrote: the
+   `extension_templates_read`, `extension_create`) and edit what it wrote: the
    scaffold gives the project its root `package.json`, build scripts and
    `src/manifest.json`, and a lone root `manifest.json` has none of them, so
    nothing here can build, run or verify it. Pick the slug from
@@ -98,7 +98,7 @@ Two companions do the heavy lifting. Prefer them over guessing:
    `dist/<browser>`.
    A dev session reloads on every save, `manifest.json` included; only
    adding or removing an entry needs a restart. To add a surface to an
-   existing project, call `extension_add_feature` first and write what its
+   existing project, call `extension_feature_plan` first and write what its
    plan says. See [references/debugging.md](references/debugging.md).
 5. **Build and verify per browser.** `extension_build` per browser (shell:
    `npm run build -- --browser=chrome,firefox`), then `extension_start`
@@ -126,14 +126,14 @@ Two companions do the heavy lifting. Prefer them over guessing:
 7. **Publish and submit are different verbs.** `extension_publish` pushes a
    build to the extension.dev platform. `extension_submit` sends a built
    commit to a store, which is irreversible. Rehearse first with
-   `extension_submit_read` `action: "dry-run"`, then ask with
+   `extension_submission_read` `action: "dry-run"`, then ask with
    `extension_approvals_request` (`act: "extension_submit"` and the act's
    arguments as `args`): it runs nothing and only asks a workspace owner for
    an approval. Then `extension_submit` with that `approvalId` runs the act
    once.
    `extension_approvals_read` reads where an approval stands, and
    `extension_approvals_revoke` revokes one that has not run yet. "Deploy"
-   and "ship" almost always mean publish. `extension_submit_read`
+   and "ship" almost always mean publish. `extension_submission_read`
    `preflight` answers each store's bring list and, with `projectPath`, a
    listing draft and the release loop; a fold that cuts approvals is the
    owner's to save, never yours. Read
@@ -253,7 +253,7 @@ feedback. Close the loop instead of theorizing:
 | Is what I just claimed actually true? | MCP `extension_assert`, one verdict per expectation |
 | Did my content script inject? | `extension inspect --context content --url <test-page-url> --include html` (session with `--allow-control`), look for `[data-extension-root]`; or MCP `extension_dom_snapshot` or `extension_inspect` |
 | What does the popup or page look like? | MCP `extension_screenshot` after `extension_open`; `forStore` for store sizes; never script `screencapture` or Playwright |
-| What is erroring, and where? | `dev --logs info` (all contexts) or MCP `extension_logs` |
+| What is erroring, and where? | `dev --logs info` (all contexts) or MCP `extension_logs_read` |
 | Is the dev session ready, or did my edit land? | `--wait` / ready.json, or MCP `extension_wait` (`for: "rebuild"` after an edit, instead of sleeping) |
 | Is the page in the state I expect yet? | MCP `extension_eval` with `until: {timeoutMs}` |
 | Click, fill or type the way a person would? | MCP `extension_element_act` (trusted input, Chromium), then `extension_element_read` |
@@ -261,7 +261,7 @@ feedback. Close the loop instead of theorizing:
 | What is in `chrome.storage`? | MCP `extension_storage_read` (`extras`) |
 | Does the popup/panel open? | `extension open action` (`--allow-control`) or MCP `extension_open` |
 | An act tool errored and I cannot tell why | `extension doctor` or MCP `extension_doctor`, before any theory |
-| Where does the project stand on extension.dev? | MCP `extension_release_status` (read-only; also where a valid build sha comes from) |
+| Where does the project stand on extension.dev? | MCP `extension_release_read` (read-only; also where a valid build sha comes from) |
 | Why did the platform's build fail? | MCP `extension_builds_read` with `action: "logs"` and the `buildId` |
 | What plan, limits and usage does the workspace have? | MCP `extension_workspace_read` |
 | Does the content script run in Safari? | Apple's Safari MCP (`safari-mcp`) beside this server; see [references/cross-browser.md](references/cross-browser.md) |
@@ -293,8 +293,8 @@ steps or cleanup; the ask on the left means the chain on the right.
 
 | The ask | What it means | Reach for |
 | --- | --- | --- |
-| "Create a popup extension with React" / "Build an extension that ..." | Scaffold from the matching template, install, edit what it wrote | `extension_templates`, `extension_create` |
-| "Add an options page" / "Add a side panel" / "Add a content script" | Plan the surface, write what the plan says, validate, run | `extension_add_feature`, then `extension_manifest_validate`, `extension_dev` |
+| "Create a popup extension with React" / "Build an extension that ..." | Scaffold from the matching template, install, edit what it wrote | `extension_templates_read`, `extension_create` |
+| "Add an options page" / "Add a side panel" / "Add a content script" | Plan the surface, write what the plan says, validate, run | `extension_feature_plan`, then `extension_manifest_validate`, `extension_dev` |
 | "Run my extension" | One call that waits until ready and answers with the first logs | `extension_dev` |
 | "Show me what it renders" | Read the live DOM, not the source; a .png for the pixels | `extension_dom_snapshot`, `extension_screenshot` |
 | "Does it work?" / "Check it" | State expectations and read verdicts | `extension_assert` |

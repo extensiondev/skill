@@ -75,12 +75,12 @@ Ask in plain words. The skill turns the ask into the right chain of tools.
 
 The server starts with its local tools, which need no account:
 
-- Create and build: `extension_templates`, `extension_create`,
-  `extension_add_feature`, `extension_build`, `extension_docs_search`.
+- Create and build: `extension_templates_read`, `extension_create`,
+  `extension_feature_plan`, `extension_build`, `extension_docs_search`.
 - Run: `extension_dev`, `extension_start`, `extension_wait`,
   `extension_stop`, `extension_browsers`.
-- See: `extension_logs`, `extension_inspect`, `extension_dom_snapshot`,
-  `extension_screenshot`, `extension_list_extensions`,
+- See: `extension_logs_read`, `extension_inspect`, `extension_dom_snapshot`,
+  `extension_screenshot`, `extension_installed_read`,
   `extension_manifest_validate`, `extension_analyze`, `extension_doctor`.
 - Test and act: `extension_assert`, `extension_element`,
   `extension_open`, `extension_reload`, `extension_storage`,

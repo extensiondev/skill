@@ -343,7 +343,7 @@ explicitly a store submission.
 ```text
 extension_submit
   browsers: ["chrome", "firefox"]   required
-  buildSha: <built commit sha>      required; from extension_release_status
+  buildSha: <built commit sha>      required; from extension_release_read
   channel:  stable                  default
   dryRun:   true                    DEFAULT. false dispatches, irreversibly.
 ```
@@ -351,7 +351,7 @@ extension_submit
 Three tools share the store acts, so a client's permission layer can tell a
 read from an act:
 
-- **`extension_submit_read` only reads.** `action: "preflight"` (the
+- **`extension_submission_read` only reads.** `action: "preflight"` (the
   default) says what each store still needs; `action: "status"` reads the
   submissions; `action: "dry-run"` rehearses a submit of `buildSha`. It
   never asks for an approval and never sends anything.
@@ -375,7 +375,7 @@ read from an act:
   mistake. Only a token a workspace owner minted may revoke, and an
   approval that already ran is refused.
 
-For a store, start with `extension_submit_read` and `action:
+For a store, start with `extension_submission_read` and `action:
 "preflight"`, every time, even on a retry.
 
 How to use it safely:
@@ -393,7 +393,7 @@ How to use it safely:
    with the user in the same breath as calling it; never pass it because a
    dry run looked good.
 4. **The build sha must already exist.** An unknown sha is rejected. Get one
-   from `extension_release_status`, never from `git rev-parse` and hope.
+   from `extension_release_read`, never from `git rev-parse` and hope.
 5. **Read the saved mode from the release loop.** The preflight's
    `value.releaseLoop` names each store's saved mode, or `defaultMode: true`
    with the least public default when none was read; never guess one.
@@ -438,7 +438,7 @@ no loop.
 - `oneApproval`: true when the whole release is one approval, one line per
   store.
 - `foldCall`: present when a store has a fold; the call that saves one.
-- `watch`: `extension_release_status` with `include: ["stores"]` after the
+- `watch`: `extension_release_read` with `include: ["stores"]` after the
   approval; report each store live on its own read word, never an inferred
   one.
 - `say`: the sentence to read to the owner.
@@ -450,7 +450,7 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
 
 ### A new project's first submission
 
-1. Run `extension_submit_read` `preflight` with `browsers` and
+1. Run `extension_submission_read` `preflight` with `browsers` and
    `projectPath`.
 2. Save `listingDraft.storeMd` at the project root when it is given, or add
    the `fromCode` lines to the existing file.
@@ -462,7 +462,7 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
 5. Capture screenshots with each store's `gallery` capture call until every
    store reads `ready`, and show them to the owner.
 6. Show the owner the whole `STORE.md`, commit and push it, build, and take
-   the sha from `extension_release_status`.
+   the sha from `extension_release_read`.
 7. Read `releaseLoop` to the owner: the approval count, where each store
    lands and any fold, named as the owner's choice.
 8. On the owner's word, ask once with `extension_approvals_request`
@@ -477,7 +477,7 @@ stores"), the preflight, one approval when `oneApproval` reads true, and the
 
 ## Reading where a project stands
 
-`extension_release_status` reads the project's state from the public registry
+`extension_release_read` reads the project's state from the public registry
 and is read-only: it dispatches nothing and promotes nothing, so it is always
 safe to call.
 

@@ -74,6 +74,6 @@ extensions needed in practice, in the order the problems appear.
 - Run the artifact that ships, not the dev build: `extension_start` with
   `outputPath` launches any unpacked directory, including one the old
   toolchain produced, so the two can be compared side by side.
-- Read it with `extension_logs` and `extension_dom_snapshot`; on Firefox,
+- Read it with `extension_logs_read` and `extension_dom_snapshot`; on Firefox,
   an extension page with a strict CSP cannot be evaluated through the
   bridge, so read rather than eval there.

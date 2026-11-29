@@ -175,7 +175,7 @@ in. Chrome takes each language's name and summary from the package's
 Every store demands the inputs below before a review goes through. The
 platform derives what the extension already contains (icon sizes, emulator
 captures, the source archive, the package scan) and authors nothing;
-everything else the owner brings. `extension_submit_read` `preflight`
+everything else the owner brings. `extension_submission_read` `preflight`
 answers the list per store, free and without writing anything:
 
 - `value.stores.<store>.requirements`: the store's own rows, each with
@@ -251,7 +251,7 @@ tell the person the submission is on its way.
 
 ## The listing draft
 
-`extension_submit_read` `preflight` with `projectPath` set to the project
+`extension_submission_read` `preflight` with `projectPath` set to the project
 root also answers `value.readiness.listingDraft`, read from the code on this
 machine. Without `projectPath` there is no draft. It writes nothing; it hands
 the agent the file to save, the lines to write and the rows to put to the

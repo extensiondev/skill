@@ -14,7 +14,7 @@ reference for the pattern.
 
 ## Discovering templates
 
-Use the MCP tool `extension_templates`: `action: "list"` filters the catalog by
+Use the MCP tool `extension_templates_read`: `action: "list"` filters the catalog by
 surface, framework, tags, or free text, and `action: "source"` reads a
 template's files without cloning. These cover discovery end to end.
 
@@ -86,7 +86,7 @@ and zip URLs also work as `--template` values.
 
 When building an unfamiliar feature, read the actual source of the closest
 template instead of recalling API shapes from memory. The MCP tool
-`extension_templates` with `action: "source"` returns a template's files
+`extension_templates_read` with `action: "source"` returns a template's files
 directly. For browsing by hand, each template's `repositoryUrl` in the
 catalog opens it at the pinned commit:
 
