@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Eval suite: the preflight mock of the four-store release case carries
+  the release loop's current `say` line, which names each store's fold by
+  its value (Chrome `public`, Edge `review`, Safari `review` and the
+  `- Release: after approval` line) as the hosted server now answers it.
 - `store-md.md` says the Summary, the Description and the release notes
   the agent drafts say what the extension does for the person and make no
   claim about where data is stored, sent, shared, synced or kept. That
