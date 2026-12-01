@@ -118,6 +118,15 @@ These rules hold on both paths:
   reviewer notes, the certification notes and the release notes carry none.
   A justification says what the permission is used for ("storage: saves
   the quotes the user picks") and stops there.
+- **Listing prose says what the extension does for the person, never
+  where data goes.** The `- Summary:`, the `- Description:` and the
+  release notes (the App Store's What's New) you draft make no claim about
+  where data is stored, sent, shared, synced or kept. That claim belongs
+  to the owner's data-use rows, and it enters listing prose only when the
+  owner states it, in the owner's words. Wrong: "Your quote is saved in
+  the extension." Right: "Save a quote with a right click and browse your
+  quotes in the popup." The code facts still go beside the owner rows as
+  above: this rule is about the prose, not the facts.
 - **Preparing a listing never changes manifest permissions.** When the code
   calls no API of a permission the manifest asks for, leave the manifest as
   it is, tell the owner the permission has no call site and where you
@@ -151,7 +160,8 @@ Last updated: 2026-07-20
 
 Name, one-line summary, long description, category, screenshot list.
 Write user benefits, not implementation. "Highlights matching results
-on the page", never "Uses MutationObserver".
+on the page", never "Uses MutationObserver". No sentence here says where
+data is stored, sent, shared, synced or kept unless the owner stated it.
 
 ## Privacy and data use
 
@@ -169,7 +179,7 @@ write (see cross-browser.md).
 ### Permissions justification
 
 - tabs: reads the current tab URL to show per-site settings.
-- storage: persists user preferences locally.
+- storage: saves the user's preferences.
 - Host access to example.com (a content script on that site only): reads
   the page title to show it in the popup.
 

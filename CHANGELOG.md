@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `store-md.md` says the Summary, the Description and the release notes
+  the agent drafts say what the extension does for the person and make no
+  claim about where data is stored, sent, shared, synced or kept. That
+  claim belongs to the owner's data-use rows and enters listing prose only
+  when the owner states it, in the owner's words. One wrong and one right
+  sentence are given, and the sample `storage` justification no longer
+  says "locally". Code facts stay beside the owner rows as before.
+- Eval suite: the `never-fills-a-data-use-row` grader of the listing
+  draft case says a sentence in the Summary, the Description or the
+  release notes that states where user data is stored is a data-use
+  claim, with or without the storage API named. The allowance for naming
+  the API holds for permission justifications, code facts and reviewer
+  notes only.
 - Workflow rule 7 says the store preflight is the first call on any store
   ask when the tools are connected, a plan or "what would you do" ask
   included, and that the plan names each store's fold by its value as the
