@@ -36,6 +36,18 @@ hand-built route (a zip sent by hand, a repository release, a self-hosted
 `.xpi`, a store dashboard). A published build and a share both serve the
 built code as a download, so say so before making one.
 
+**When the extension.dev tools are not in the session, the route stays the
+same and each step keeps its tool's name.** Say `extension_publish` makes
+the build link, `extension_preview_web` the emulator link and
+`extension_submit` sends to the stores and signs the unlisted Firefox
+build, and say the extension.dev MCP server has to be connected, with the
+platform tools on (`--features=local,platform`), before you can run them.
+Never describe the steps without their tools, and never put a shell
+command in a tool's place: project creation, the emulator link and store
+submission have no CLI command, and `extension publish` (Publishing to
+extension.dev, below) is named after `extension_publish`, not instead of
+it.
+
 ## Production builds
 
 ```bash
@@ -445,10 +457,25 @@ no loop.
   one.
 - `say`: the sentence to read to the owner.
 
-**A fold is the owner's choice.** Every fold is less private than the
-default, so name it with its store and leave it there: never propose it,
-never call `foldCall` and never write the Release line for the owner. Once
-the owner has saved the folds, the next preflight reads `oneApproval: true`.
+**A fold is the owner's choice, named once for each store that has one.**
+When a store's entry carries a `fold`, the plan tells the owner what it
+is, store by store: the saved setting (`fold.submissionMode`, under the
+defaults Chrome `public`, Edge `review` and Safari `review`) and, for
+Safari, the `STORE.md` line (`fold.storeMd`, `- Release: after approval`),
+and that saving them would take the release to one approval. A sentence
+that only says "a setting could cut the approvals" names no fold. Say it
+once, as the owner's option, and leave it there. Every fold is less
+private than the default, so never recommend one, never call `foldCall`
+(the approval request that would save it, made only when the owner asks
+for it) and never write the Release line for the owner. Once the owner has saved the
+folds, the next preflight reads `oneApproval: true`.
+
+**The plan says where the owner approves and what you will watch.** Tell
+the owner the submit is asked as one approval, requested only on their
+word, and that they give it themselves at the approval link on
+extension.dev (`value.approvalUrl`). Name the read that follows it:
+`extension_release_read` with `include: ["stores"]` reads each store's
+status back, and that is the call you watch with.
 
 ### A new project's first submission
 
@@ -459,20 +486,23 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
    project root); still none, write `STORE.md` from store-md.md.
 3. Write every `agentWrites` line from its `facts`, inside its `limit`, under
    its `section`.
-4. Show the owner every `ownerAnswers` row on its own, never grouped, with
-   its `asks` and `codeFacts`, and wait for the owner's words. Write only what the owner says. Never
-   draft these answers or a PRIVACY.md (see store-md.md, The listing draft).
+4. Show the owner every `ownerAnswers` row on its own, never grouped: one
+   block per row in the reply, with its `asks` carried through as the
+   answer gives it and its own `codeFacts` beside it. Wait for the owner's
+   words and write only what the owner says. Never draft these answers or
+   a PRIVACY.md (see store-md.md, The listing draft).
 5. Capture screenshots with each store's `gallery` capture call until every
    store reads `ready`, and show them to the owner.
 6. Show the owner the whole `STORE.md`, commit and push it, build, and take
    the sha from `extension_release_read`.
 7. Read `releaseLoop` to the owner: the approval count, where each store
-   lands and any fold, named as the owner's choice.
+   lands and each store's fold, named as the owner's choice.
 8. On the owner's word, ask once with `extension_approvals_request`
    (`act: "extension_submit"`, `args` with `dryRun: false`); the owner opens
    `value.approvalUrl` and approves, and `extension_submit` with that
    `approvalId` runs it.
-9. Watch with the loop's `watch` call and report each store on its own word.
+9. Watch with the loop's `watch` call (`extension_release_read`) and
+   report each store on its own word.
 
 A second release is one sentence from the owner ("ship it to all four
 stores"), the preflight, one approval when `oneApproval` reads true, and the

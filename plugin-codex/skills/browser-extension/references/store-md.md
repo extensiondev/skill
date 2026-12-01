@@ -76,6 +76,34 @@ These rules hold on both paths:
   | App Store age rating | the App Store age rating questionnaire |
   | App Store content rights | the App Store content rights declaration |
 
+- **The reply carries one block per owner row.** Each block has three
+  parts: the row, where that store asks it (the draft's `asks`, carried
+  through as the answer gives it; by hand, the table above) and that
+  row's own code facts (the draft's `codeFacts`), followed by the
+  question to the owner. Never one facts line for all the rows, and never
+  "the file lists them": a row shown without its facts is a row the owner
+  cannot answer. Two rows that share a fact each repeat it.
+
+  ```markdown
+  **Chrome data usage.** Asked on the Chrome Web Store Privacy tab: what
+  user data the extension handles, and the certifications.
+  Code facts: the manifest asks for `storage`, `contextMenus` and
+  `activeTab`; content scripts run on `<all_urls>`; no `fetch`,
+  `XMLHttpRequest`, `WebSocket`, `sendBeacon` or `EventSource` call in
+  `src/`.
+  What is your answer?
+  ```
+
+- **A row left as `TODO (owner)` keeps its code facts in the file.** Under
+  `## Privacy and data use`, write each open row as `TODO (owner)` and
+  list its code facts on the lines under it, on both paths. A section of
+  bare `TODO (owner)` rows gives the owner nothing to answer from.
+
+  ```markdown
+  - Chrome remote code: TODO (owner)
+    - Code fact: no `eval`, `new Function` or remote script in `src/`.
+  ```
+
 - **A code fact is a call-site finding.** It says what the manifest
   declares or where the source calls what, and names the file: "the
   manifest asks for `storage`, `contextMenus` and `activeTab`",
@@ -98,8 +126,10 @@ These rules hold on both paths:
 - **A declaration the manifest lacks is reported, not written.** When a
   store requires a manifest declaration that is absent, as Firefox Add-ons
   requires `data_collection_permissions` of a new add-on, say both halves
-  in the reply: the manifest lacks it, and the store requires it. Then
-  leave the answer to the owner.
+  in the reply: the manifest lacks it, and the store requires it. Quote
+  beside them the code facts the owner writes it from (the storage calls
+  with their file, the network call sites and the remote-code sites, or
+  where you searched and found none). Then leave the answer to the owner.
 - **An empty screenshots folder gets its capture call by name.** When
   `store/screenshots/<store>/` holds no file for a store that needs one,
   name the call that fills it in the reply: `extension_screenshot` with

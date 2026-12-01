@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- `publishing.md` says what a release plan tells the owner: each store's
+  fold by name (the saved setting, and for Safari the `STORE.md` Release
+  line), stated once as the owner's option and never recommended or
+  called; that the submit is one approval the owner gives at the approval
+  link, requested only on their word; and that `extension_release_read`
+  is the read the agent watches each store's status with.
+- `store-md.md` gives the reply shape for the owner rows: one block per
+  row with where that store asks it (the draft's `asks`, carried through)
+  and that row's own code facts, never one facts line for all rows. A row
+  left as `TODO (owner)` keeps its code facts under it in `STORE.md`, and
+  a missing store declaration is reported with the code facts the owner
+  writes it from.
+- Workflow rule 6 and `publishing.md` say that when the extension.dev
+  tools are not in the session, a share or store answer still names the
+  tool for each step (`extension_publish`, `extension_preview_web`,
+  `extension_submit`) and says the server has to be connected, in place
+  of describing a shell command. Two sentences in `SKILL.md` were
+  shortened to keep the file inside its 24,000 bytes.
 - Eval suite: `messaging-replaced` grades the background file the run
   wrote (a listener registered, routed by the message name, the channel
   kept open) in place of the wording of the reply. The two privacy judges

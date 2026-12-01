@@ -121,7 +121,8 @@ Two companions do the heavy lifting. Prefer them over guessing:
    second link. For the stores and signed Firefox builds (the unlisted channel),
    `extension_submit`. Never lead with a hand-built route (a zip sent by
    hand, a repository release, a self-hosted `.xpi`, a store dashboard);
-   offer to run the tools yourself. Read
+   offer to run the tools yourself, and name each step's tool even when
+   the server is not connected. Read
    [references/publishing.md](references/publishing.md) first: it has the
    share warnings, revoking and the Firefox Add-ons channel rules.
 7. **Publish and submit are different verbs.** `extension_publish` pushes a
@@ -153,8 +154,8 @@ Two companions do the heavy lifting. Prefer them over guessing:
 
 ## Core rules
 
-These are the failure points that burn the most time. Each exists because the
-platform fails silently when you get it wrong.
+These are the failure points that burn the most time: the platform fails
+silently when you get one wrong.
 
 1. **The manifest lives at `src/manifest.json`, schema always.** Keep
    `"$schema": "https://json.schemastore.org/chrome-manifest.json"` in it. All
@@ -289,8 +290,8 @@ names the broken leg; read a `skip` as blocked, not as a pass.
 
 ## What people actually ask
 
-Short asks carry the whole intent. Do not wait for the user to name tools,
-steps or cleanup; the ask on the left means the chain on the right.
+Short asks carry the whole intent: the ask on the left means the chain on
+the right.
 
 | The ask | What it means | Reach for |
 | --- | --- | --- |
