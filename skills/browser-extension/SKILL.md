@@ -135,21 +135,21 @@ Two companions do the heavy lifting. Prefer them over guessing:
    `extension_approvals_read` reads where an approval stands, and
    `extension_approvals_revoke` revokes one that has not run yet. "Deploy"
    and "ship" almost always mean publish. `extension_submission_read`
-   `preflight` answers each store's bring list, the release loop and, when
-   the server read the project, a listing draft; a fold that cuts approvals
-   is the owner's to save, never yours. Read
+   `preflight` answers each store's bring list, the release loop and a
+   listing draft (step 8); a fold that cuts approvals is the owner's to
+   save, never yours. Read
    [references/publishing.md](references/publishing.md) before either verb.
 8. **Getting ready for a store means the root `STORE.md`, and every privacy
-   answer is the owner's.** Read
-   [references/store-md.md](references/store-md.md) before writing the file.
-   Its shape: `## Listing` and `## Privacy and data use`, then one `##`
-   section per store (`## Chrome Web Store`, `## Firefox Add-ons`,
-   `## Edge Add-ons`). Never write a data-use or privacy declaration: the
-   owner certifies each one, and a wrong one is a policy strike on their
-   account. No Firefox `data_collection_permissions` (not `"none"`, not
-   because the build warns), no privacy answer, no PRIVACY.md. Quote the
-   code facts and ask. The Firefox add-on ID is not a declaration: you
-   write it (step 3).
+   answer is the owner's.** Before writing a first `STORE.md`, call
+   `extension_submission_read` `action: "preflight"` when the tool is
+   present and save the draft it returns (`value.readiness.listingDraft`);
+   write by hand only when none comes back. Either way, read
+   [references/store-md.md](references/store-md.md) first. Never write a
+   data-use or privacy declaration, and never change manifest permissions
+   for a listing: the owner certifies each answer, and a wrong one is a
+   policy strike. No Firefox `data_collection_permissions` (not `"none"`,
+   not because the build warns), no privacy answer, no PRIVACY.md. Quote
+   the code facts and ask. The Firefox add-on ID is yours to write (step 3).
 
 ## Core rules
 
@@ -253,7 +253,7 @@ feedback. Close the loop instead of theorizing:
 | --- | --- |
 | Is what I just claimed actually true? | MCP `extension_assert`, one verdict per expectation |
 | Did my content script inject? | `extension inspect --context content --url <test-page-url> --include html` (session with `--allow-control`), look for `[data-extension-root]`; or MCP `extension_dom_snapshot` or `extension_inspect` |
-| What does the popup or page look like? | MCP `extension_screenshot` after `extension_open`; `forStore` for store sizes; never script `screencapture` or Playwright |
+| What does the popup or page look like? | MCP `extension_screenshot` after `extension_open`; `store` for store sizes; never script `screencapture` or Playwright |
 | What is erroring, and where? | `dev --logs info` (all contexts) or MCP `extension_logs_read` |
 | Is the dev session ready, or did my edit land? | `--wait` / ready.json, or MCP `extension_wait` (`for: "rebuild"` after an edit, instead of sleeping) |
 | Is the page in the state I expect yet? | MCP `extension_eval` with `until: {timeoutMs}` |

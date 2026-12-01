@@ -91,7 +91,7 @@ Run through this before any submission; each item is a common rejection:
 5. Listing copy describes user benefits, not implementation. "Highlights
    matching results on the page" rather than "Uses MutationObserver".
 6. Screenshots at the store's accepted sizes: `extension_screenshot` with
-   `forStore` captures 1280x800 as a 24-bit PNG, which every store takes;
+   `store` captures 1280x800 as a 24-bit PNG, which every store takes;
    `sync-listing` `screenshots` writes them to the listing record (the
    Screenshots door in [store-md.md](store-md.md)).
 7. Privacy policy linked if any user data is touched, with disclosures in
@@ -458,8 +458,8 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
    existing file. Without a draft, write `STORE.md` from store-md.md.
 3. Write every `agentWrites` line from its `facts`, inside its `limit`, under
    its `section`.
-4. Show the owner every `ownerAnswers` row with its `asks` and `codeFacts`,
-   and wait for the owner's words. Write only what the owner says. Never
+4. Show the owner every `ownerAnswers` row on its own, never grouped, with
+   its `asks` and `codeFacts`, and wait for the owner's words. Write only what the owner says. Never
    draft these answers or a PRIVACY.md (see store-md.md, The listing draft).
 5. Capture screenshots with each store's `gallery` capture call until every
    store reads `ready`, and show them to the owner.

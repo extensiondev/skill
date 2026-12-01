@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- A first `STORE.md` starts from the preflight: workflow rule 8 and
+  `store-md.md` (Writing the first file) say to call
+  `extension_submission_read` with `action: "preflight"` when the tool is
+  present and save the draft in `value.readiness.listingDraft`, and to
+  write the file by hand only when no draft comes back. `store-md.md` says
+  the server reads the client's directory when it holds the manifest.
+- `store-md.md` states the rules both paths follow: one owner row per
+  question with where the store asks it, never grouped; a code fact is a
+  call-site finding and never a claim about behavior such as "sends
+  nothing"; no data-use statement in the description, the justifications or
+  the reviewer notes; preparing a listing never changes manifest
+  permissions, and a permission with no call site gets a `TODO (owner)`
+  bullet; a declaration the manifest lacks and a store requires is reported
+  in both halves and left to the owner; an empty screenshots folder gets
+  its capture call by name.
+- The Screenshots door, `publishing.md` and the verify table name
+  `extension_screenshot`'s `store` input in place of `forStore`, and the
+  door describes the answer the tool gives (`value.files[]` with `clears`).
+- `migrating-from-frameworks.md` step 7 says to write the type check and
+  the leftover search, with every identifier in it, into the handoff when
+  commands cannot be run.
 - The `compatibility` line and the plugin README state Node.js 22.12, the
   floor `@extension.dev/mcp` and the `extension` CLI declare, in place of
   20.18. `mcp-sync` reads the floor from the server's `engines`.

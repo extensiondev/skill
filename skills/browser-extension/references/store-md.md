@@ -45,6 +45,67 @@ under `## Firefox Add-ons` as provisional until the owner confirms it.
 The owner's data declaration is a different matter and is never yours to
 write (the rule above).
 
+## Writing the first file
+
+Before writing a first `STORE.md`, call `extension_submission_read` with
+`action: "preflight"` when the tool is in the session. Called from the
+project's own directory it answers `value.readiness.listingDraft` (The
+listing draft, below): save the draft's `storeMd` as it is, write each
+`agentWrites` line, and show the owner every `ownerAnswers` row. Write the
+file by hand, from the Structure below and the manifest, only when the tool
+is absent or its answer carries no draft.
+
+These rules hold on both paths:
+
+- **One owner row per question, never grouped.** Show the owner each
+  data-use and privacy row on its own, with where the store asks it and the
+  code facts beside it. Two questions on one tab are two rows: Chrome's
+  data usage answer and Chrome's remote code answer are never one line. The
+  draft's `ownerAnswers` carries the rows; by hand, list the rows of the
+  stores the owner named:
+
+  | Row | Where the store asks it |
+  | --- | --- |
+  | Chrome data usage | the Chrome Web Store Privacy tab: what user data the extension handles, and the certifications |
+  | Chrome remote code | the Chrome Web Store Privacy tab: whether the extension runs remote code |
+  | Firefox data collection | `browser_specific_settings.gecko.data_collection_permissions` in the manifest |
+  | Edge privacy policy | the Partner Center Privacy page: whether the extension needs a privacy policy |
+  | Edge data usage | the Partner Center Privacy page: what user data the extension handles |
+  | Edge remote code | the Partner Center Privacy page: whether the extension runs remote code |
+  | App Store privacy | the App Privacy answers in App Store Connect |
+  | App Store age rating | the App Store age rating questionnaire |
+  | App Store content rights | the App Store content rights declaration |
+
+- **A code fact is a call-site finding.** It says what the manifest
+  declares or where the source calls what, and names the file: "the
+  manifest asks for `storage`, `contextMenus` and `activeTab`",
+  "`src/background.js` calls `chrome.storage.local.set` with the key
+  `quotes`", "no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or
+  `EventSource` call in `src/`". It is never a claim about behavior. "Sends
+  nothing", "makes no network requests", "collects no data", "reads no
+  page content", "your quotes stay on your device" and "runs no remote
+  code" are data-use statements, and only the owner makes them.
+- **No data-use statement anywhere in the file or the reply.** The
+  description, the permission justifications, the single purpose, the
+  reviewer notes, the certification notes and the release notes carry none.
+  A justification says what the permission is used for ("storage: saves
+  the quotes the user picks") and stops there.
+- **Preparing a listing never changes manifest permissions.** When the code
+  calls no API of a permission the manifest asks for, leave the manifest as
+  it is, tell the owner the permission has no call site and where you
+  searched, and write its bullet as `- activeTab: TODO (owner)`. Removing
+  it or keeping it is the owner's call.
+- **A declaration the manifest lacks is reported, not written.** When a
+  store requires a manifest declaration that is absent, as Firefox Add-ons
+  requires `data_collection_permissions` of a new add-on, say both halves
+  in the reply: the manifest lacks it, and the store requires it. Then
+  leave the answer to the owner.
+- **An empty screenshots folder gets its capture call by name.** When
+  `store/screenshots/<store>/` holds no file for a store that needs one,
+  name the call that fills it in the reply: `extension_screenshot` with
+  `store: "chrome"` (or `firefox`, `edge`, `safari`, `all`) on a live dev
+  session, one call per view.
+
 ## Structure
 
 One `##` section per store, shared material above them. Store sections are
@@ -221,13 +282,13 @@ ID or the first Firefox submission has locked it.
 Images are not text, so they never live in `STORE.md`. One 1280x800 24-bit
 PNG satisfies every store's screenshot row at once:
 
-1. `extension_screenshot` with `forStore: "chrome"` (or firefox, edge,
-   safari) on an open surface or page in a live session captures at that
-   store's accepted size (1280x800 unless `width` and `height` name another
-   the store takes) at a 1x pixel ratio, flattens the alpha channel on this
-   machine, and answers `value.forStore.clears` with the reason when the
-   file does not clear the row. Pass `path: "store/screenshots/popup.png"`
-   to keep the file tracked.
+1. `extension_screenshot` with `store: "chrome"` (or `firefox`, `edge`,
+   `safari`, `all`) on an open surface or page in a live session captures
+   at that store's own size (`store` sets it, so leave out `width`,
+   `height` and `deviceScaleFactor`), flattens the alpha channel on this
+   machine, writes the file under `store/screenshots/<store>/`, and answers
+   `value.files[]` with `clears` per file and a `reason` when a file does
+   not clear the row.
 2. `extension_submit` `sync-listing` with `screenshots: [<paths>]` writes
    the files to the store's listing record on extension.dev beside the
    STORE.md text, behind the same owner approval as the text; the answer's
@@ -251,12 +312,17 @@ tell the person the submission is on its way.
 
 ## The listing draft
 
-`extension_submission_read` `preflight` (inputs `browsers`, `project`,
-`detail`; the tool takes no path) also answers
+`extension_submission_read` `preflight` (inputs `action`, `browsers`,
+`project`, `detail`; the tool lists no path input) also answers
 `value.readiness.listingDraft` when the server read the project's code on
-this machine. An answer without it means the server read no project folder:
-write `STORE.md` from the shape above and the manifest, and put every
-data-use and privacy row to the owner yourself. The draft writes nothing;
+this machine. With no path, the server reads the client's directory (its
+single MCP root, else the server's working directory) when that directory
+itself holds `src/manifest.json` or `manifest.json` and is not another
+project's folder, and names the directory it read in `warnings`; it tries
+no folder above or below. An answer without the draft means the server
+read no project folder: write `STORE.md` from the shape above and the
+manifest, and put every data-use and privacy row to the owner yourself
+(Writing the first file, above). The draft writes nothing;
 it hands the agent the file to save, the lines to write and the rows to put
 to the owner:
 
@@ -312,7 +378,8 @@ gets no `fromCode` or `agentWrites` for it.
 2026-11-01 (option A): Chrome's data usage and remote code answers, Edge's
 privacy page, the Firefox data collection declaration, App Store App
 Privacy, the age rating and content rights are declarations the owner
-certifies to the store. Show the owner each row's `asks` with its
+certifies to the store. Show the owner each row on its own, never two rows as one line: its
+`asks` (where the store asks it) with its
 `codeFacts`, quoted as they are (for example "the manifest asks for no
 permissions" or "the source has 1 network call site: src/background.js:3
 (fetch)"), and wait for the owner's own words. Never draft, propose or

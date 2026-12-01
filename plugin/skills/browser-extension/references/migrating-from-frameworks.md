@@ -78,6 +78,12 @@ Neither signal present means a bundler build (webpack, Vite, gulp); follow
    `"noEmit": true` in that `tsconfig.json`, run `npx tsc`, then search the sources for
    `defineBackground`, `defineContentScript`, `defineUnlistedScript`,
    `WXT_`, `PLASMO_` and `#imports`; every hit is unfinished work.
+   When you cannot run commands, the check is still owed: write both
+   commands into the handoff (the file or the reply that lists what the
+   person runs), the type check as `npx tsc` and the search with every
+   identifier in it,
+   `grep -rnE "defineBackground|defineContentScript|defineUnlistedScript|WXT_|PLASMO_|#imports" src`,
+   and say that no hit is the expected result.
 8. **Verify like a release**, [migrating.md](migrating.md) step 6: validate
    the manifest, build per browser, run the built artifact and read its
    logs.
