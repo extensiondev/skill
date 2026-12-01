@@ -24,6 +24,6 @@ manifest.version = version;
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
 const skillPath = join(root, "skills", "browser-extension", "SKILL.md");
-writeFileSync(skillPath, readFileSync(skillPath, "utf8").replace(/^( {2}version: ).*$/m, `$1${version}`));
+writeFileSync(skillPath, readFileSync(skillPath, "utf8").replace(/^( {2}version: ).*$/m, `$1"${version}"`));
 
 console.log(`set package.json and SKILL.md to ${version}`);

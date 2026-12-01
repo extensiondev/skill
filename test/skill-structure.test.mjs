@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { generatedPaths, readSource, releasePaths, stalePaths } from "../scripts/build-plugin.mjs";
@@ -74,8 +74,8 @@ test("SKILL.md fits the 24000 bytes Antigravity loads", () => {
 test("version is in sync across package.json, SKILL.md, and plugin manifests", () => {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const frontmatter = skillMd.match(/^---\n([\s\S]*?)\n---\n/)[1];
-  const skillVersion = frontmatter.match(/^ {2}version: "?([\d.]+)"?$/m);
-  assert.ok(skillVersion, "metadata.version missing from SKILL.md frontmatter");
+  const skillVersion = frontmatter.match(/^ {2}version: "([\d.]+)"$/m);
+  assert.ok(skillVersion, "metadata.version missing from SKILL.md frontmatter, or not a quoted string");
   assert.equal(
     skillVersion[1],
     pkg.version,
@@ -87,7 +87,6 @@ test("version is in sync across package.json, SKILL.md, and plugin manifests", (
     join("plugin", ".cursor-plugin", "plugin.json"),
     join("plugin", ".antigravity-plugin", "plugin.json"),
     join("plugin-codex", "plugin.json"),
-    join("plugin-codex", ".codex-plugin", "plugin.json"),
   ]) {
     const plugin = JSON.parse(readFileSync(join(root, manifest), "utf8"));
     assert.equal(
@@ -109,10 +108,11 @@ test("version is in sync across package.json, SKILL.md, and plugin manifests", (
 });
 
 /* @invariant
- * plugin/ and the three marketplace manifests are generated from
- * scripts/plugin.source.json and skills/ (ledger 523). Two copies of the
- * skill and six manifests edited by hand drift apart within a release; the
- * generator's own check is the one place that says whether they match. */
+ * plugin/, plugin-codex/, the marketplace manifests and gemini-extension.json
+ * are generated from scripts/plugin.source.json and skills/ (ledger 523).
+ * Copies of the skill and manifests edited by hand drift apart within a
+ * release; the generator's own check is the one place that says whether they
+ * match. */
 test("the plugin folder and the marketplace manifests match their source", () => {
   assert.deepEqual(
     stalePaths(),
@@ -147,7 +147,7 @@ test("the release run stages every file the plugin build writes", () => {
  * phrases (ledger 1147); "add-on" is the one hyphen people write. */
 test("every manifest's keywords are words people type, not hyphenated slugs", () => {
   const manifests = [...manifestKeywords()];
-  assert.ok(manifests.length >= 6, "the plugin build writes the six manifests that carry keywords");
+  assert.ok(manifests.length >= 5, "the plugin build writes the five manifests that carry keywords");
   for (const [path, keywords] of manifests) {
     const slugs = keywords.filter((keyword) => keyword.replace(/add-on/g, "addon").includes("-"));
     assert.deepEqual(slugs, [], `${path} carries hyphenated slugs`);
@@ -190,6 +190,126 @@ test("the Antigravity manifest meets the Marketplace listing values", () => {
   const logo = readFileSync(join(root, "plugin", manifest.logo));
   const [width, height] = [logo.readUInt32BE(16), logo.readUInt32BE(20)];
   assert.ok(width === height && width >= 128, `logo is ${width}x${height}; Antigravity wants 1:1 and at least 128 px`);
+});
+
+/* @invariant
+ * The server gives a Safari build 20 minutes. Gemini CLI cuts a tool call at
+ * 10 minutes by default and counts in milliseconds; Antigravity cuts it at 3
+ * and counts in seconds. Both manifests state a limit past the build's. */
+test("Gemini CLI and Antigravity wait longer than the 20 minute build", () => {
+  const read = (...path) => JSON.parse(readFileSync(join(root, ...path), "utf8"));
+  const [gemini] = Object.values(read("gemini-extension.json").mcpServers);
+  const [antigravity] = Object.values(read("plugin", "mcp_config.json").mcpServers);
+
+  assert.ok(gemini.timeout > 20 * 60 * 1000, `Gemini CLI waits ${gemini.timeout} ms`);
+  assert.ok(antigravity.timeoutSeconds > 20 * 60, `Antigravity waits ${antigravity.timeoutSeconds} s`);
+  assert.equal(gemini.timeout, antigravity.timeoutSeconds * 1000);
+});
+
+/* @invariant
+ * The schemas are the ones agent-plugins.org publishes for Agent Plugins
+ * 1.0.0, vendored with their source and the day they were read, because a
+ * test in this lane never reaches a host. Both are closed: a key the
+ * specification does not define fails here. The validator reads only the
+ * keywords these two schemas use and refuses any other, so a refreshed
+ * schema cannot pass by being misread. OpenAI's plugin docs put a server's
+ * sign-in under `extensions["com.openai"]` inside the server entry, which
+ * the specification does not allow, so that one key is set aside for the
+ * Codex bundle and nothing else is. */
+const ANNOTATIONS = new Set(["$schema", "$id", "$defs", "title", "description"]);
+
+function schemaErrors(schema, value, rootSchema = schema, at = "$") {
+  const errors = [];
+  const isObject = (candidate) => candidate !== null && typeof candidate === "object" && !Array.isArray(candidate);
+  const check = {
+    $ref: (ref) => schemaErrors(ref.split("/").slice(1).reduce((node, key) => node[key], rootSchema), value, rootSchema, at),
+    type: (type) => {
+      const actual = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+      return actual === type ? [] : [`${at} is ${actual}, not ${type}`];
+    },
+    const: (expected) => (value === expected ? [] : [`${at} is not ${JSON.stringify(expected)}`]),
+    enum: (allowed) => (allowed.includes(value) ? [] : [`${at} is not one of ${allowed.join(", ")}`]),
+    minLength: (min) => (typeof value !== "string" || value.length >= min ? [] : [`${at} is shorter than ${min}`]),
+    maxLength: (max) => (typeof value !== "string" || value.length <= max ? [] : [`${at} is longer than ${max}`]),
+    pattern: (pattern) => (typeof value !== "string" || new RegExp(pattern, "u").test(value) ? [] : [`${at} does not match ${pattern}`]),
+    required: (keys) => (isObject(value) ? keys.filter((key) => !(key in value)).map((key) => `${at}.${key} is missing`) : []),
+    properties: (properties) =>
+      isObject(value)
+        ? Object.entries(properties).flatMap(([key, child]) => (key in value ? schemaErrors(child, value[key], rootSchema, `${at}.${key}`) : []))
+        : [],
+    additionalProperties: (rule) => {
+      if (!isObject(value)) return [];
+      const extra = Object.keys(value).filter((key) => !(key in (schema.properties ?? {})));
+      if (rule === false) return extra.map((key) => `${at}.${key} is not a key the schema defines`);
+      return extra.flatMap((key) => schemaErrors(rule, value[key], rootSchema, `${at}.${key}`));
+    },
+    propertyNames: (rule) => (isObject(value) ? Object.keys(value).flatMap((key) => schemaErrors(rule, key, rootSchema, `${at} key ${key}`)) : []),
+    items: (rule) => (Array.isArray(value) ? value.flatMap((item, index) => schemaErrors(rule, item, rootSchema, `${at}[${index}]`)) : []),
+    not: (rule) => (schemaErrors(rule, value, rootSchema, at).length ? [] : [`${at} is not allowed`]),
+    oneOf: (rules) => {
+      const matching = rules.filter((rule) => schemaErrors(rule, value, rootSchema, at).length === 0);
+      return matching.length === 1 ? [] : [`${at} matches ${matching.length} of the ${rules.length} allowed shapes`];
+    },
+  };
+
+  for (const [keyword, argument] of Object.entries(schema)) {
+    if (ANNOTATIONS.has(keyword)) continue;
+    assert.ok(check[keyword], `the vendored schema uses "${keyword}", which this validator does not read`);
+    errors.push(...check[keyword](argument));
+  }
+
+  return errors;
+}
+
+test("the portable manifests carry only what the Agent Plugins 1.0 schemas define", () => {
+  const schemas = JSON.parse(readFileSync(join(root, "test", "fixtures", "agent-plugins-1.0.0.json"), "utf8"));
+  const read = (...path) => JSON.parse(readFileSync(join(root, ...path), "utf8"));
+  const withoutOpenAiSignIn = (config) => ({
+    ...config,
+    mcpServers: Object.fromEntries(
+      Object.entries(config.mcpServers).map(([name, { extensions, ...server }]) => {
+        assert.deepEqual(Object.keys(extensions ?? {}), ["com.openai"], `${name} carries the OpenAI sign-in and no other extension`);
+        return [name, server];
+      }),
+    ),
+  });
+
+  assert.match(schemas.source, /^https:\/\/agent-plugins\.org\//);
+  assert.match(schemas.fetched, /^\d{4}-\d{2}-\d{2}$/);
+
+  for (const [schema, manifest] of [
+    ["plugin.schema.json", read("plugin", "plugin.json")],
+    ["plugin.schema.json", read("plugin-codex", "plugin.json")],
+    ["mcp.schema.json", read("plugin", "mcp.json")],
+    ["mcp.schema.json", withoutOpenAiSignIn(read("plugin-codex", "mcp.json"))],
+  ]) {
+    assert.deepEqual(schemaErrors(schemas[schema], manifest), [], `${manifest.name ?? "mcp.json"} against ${schema}`);
+  }
+
+  assert.deepEqual(
+    schemaErrors(schemas["plugin.schema.json"], { ...read("plugin", "plugin.json"), displayName: "extension.dev" }),
+    ["$.displayName is not a key the schema defines"],
+  );
+});
+
+/* @invariant
+ * npm packs what `files` names and says nothing about a name that matches no
+ * file. The package listed NOTICE and TRADEMARK.md, which never existed, and
+ * shipped a marketplace manifest whose plugin folder stayed behind. */
+test("the npm package ships only paths that exist and no marketplace without its plugin", () => {
+  const { files } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const shipped = (path) => files.some((entry) => path === entry || path.startsWith(`${entry}/`));
+
+  for (const entry of files) {
+    assert.ok(existsSync(join(root, entry)), `package.json files names ${entry}, which does not exist`);
+  }
+
+  for (const path of generatedPaths(readSource()).filter((generated) => generated.endsWith("marketplace.json") && shipped(generated))) {
+    for (const plugin of JSON.parse(readFileSync(join(root, path), "utf8")).plugins) {
+      const folder = relative(root, join(root, plugin.source?.path ?? plugin.source)).split(sep).join("/");
+      assert.ok(shipped(folder), `${path} ships in the npm package and its plugin folder ${folder} does not`);
+    }
+  }
 });
 
 test("the plugin pins the server launcher to an exact version", () => {
@@ -236,6 +356,13 @@ test("the Codex bundle names only the hosted server and the shared mcp.json stay
       },
     },
   });
+
+  const sidecar = readFileSync(join(skillDir, "agents", "openai.yaml"), "utf8");
+  assert.deepEqual(
+    [...sidecar.matchAll(/^\s+url: "(.+)"$/gm)].map((match) => match[1]),
+    [source.codex.server.url],
+    "the skill's OpenAI sidecar depends on the hosted server and nothing else",
+  );
 
   const codexMarketplace = read(".agents", "plugins", "marketplace.json");
   assert.deepEqual(
@@ -336,10 +463,7 @@ test("every eval case has a prompt and a grader, and mocks the plugin's own serv
 });
 
 const PRELOAD = "test/setup/network-guard.preload.mjs";
-const LIVE_LANES = [
-  "node --test test/templates-sync.test.mjs",
-  "node --test test/templates-sync.test.mjs test/mcp-sync.test.mjs",
-];
+const LIVE_LANES = ["node --test test/templates-sync.test.mjs test/mcp-sync.test.mjs"];
 
 test("this file runs under the network guard", () => {
   assert.equal(

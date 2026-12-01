@@ -623,6 +623,38 @@ test(
   },
 );
 
+/* @invariant
+ * The sync tests above read the MCP checkout at its head, and the plugin
+ * starts the server at a version npm already serves. Between two MCP
+ * releases the skill may teach a tool only the head has, and a release cut
+ * then would send agents to a tool their server does not list. The release
+ * run moves the pin to the newest published version and then sets
+ * SKILL_RELEASE_PIN, so this reads the tool list that version was tagged
+ * with. It never skips there: an unread list is a failed gate. */
+test(
+  "the skill teaches no tool the pinned MCP release does not list",
+  { skip: !LIVE || process.env.SKILL_RELEASE_PIN !== "1" },
+  async () => {
+    const url = `https://raw.githubusercontent.com/extensiondev/mcp/v${serverPin}/docs/tools.json`;
+    const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20_000) });
+
+    assert.ok(res.ok, `${url} answered HTTP ${res.status}; the tool list of ${serverPackage}@${serverPin} could not be read`);
+
+    const { version, tools } = await res.json();
+
+    assert.equal(version, serverPin, `${url} is the tool list of another version`);
+
+    const listed = new Set(tools.map((tool) => tool.name));
+    const ahead = [...namedInSkill()].filter((name) => !listed.has(name)).sort();
+
+    assert.deepEqual(
+      ahead,
+      [],
+      `the skill teaches these tools and ${serverPackage}@${serverPin}, the version the plugin starts, does not list them: ${ahead.join(", ")}. Release the MCP server first, so the pin moves to a version that has them.`,
+    );
+  },
+);
+
 const SERVER_DISPLAY_NAME = "extension.dev MCP";
 
 test("the skill calls the server by the name the MCP gives itself", () => {

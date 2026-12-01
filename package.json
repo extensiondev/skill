@@ -23,12 +23,9 @@
   "packageManager": "pnpm@10.19.0",
   "files": [
     "skills",
-    ".claude-plugin",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "NOTICE",
-    "TRADEMARK.md"
+    "LICENSE"
   ],
   "agents": {
     "skills": [

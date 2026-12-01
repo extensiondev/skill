@@ -8,7 +8,16 @@
       "args": [
         "-y",
         "@extension.dev/mcp@11.3.0"
-      ]
+      ],
+      "timeout": 1260000
     }
-  }
+  },
+  "settings": [
+    {
+      "name": "extension.dev access token",
+      "description": "Optional. An extension.dev access token the platform tools send in place of the browser login. Leave it empty to log in when a platform tool first needs it.",
+      "envVar": "EXTENSION_DEV_TOKEN",
+      "sensitive": true
+    }
+  ]
 }

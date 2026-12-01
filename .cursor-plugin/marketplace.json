@@ -1,0 +1,17 @@
+{
+  "name": "extensiondev",
+  "owner": {
+    "name": "extension.dev",
+    "email": "hello@extension.dev"
+  },
+  "metadata": {
+    "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent."
+  },
+  "plugins": [
+    {
+      "name": "extension-dev",
+      "source": "plugin",
+      "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent."
+    }
+  ]
+}

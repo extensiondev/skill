@@ -184,26 +184,34 @@ jobs:
           EXTENSION_JS_REPO: ${{ github.workspace }}/extension.js
           EXTENSION_DEV_MCP_REPO: ${{ github.workspace }}/mcp
 
-      - name: Template slugs against the live registry catalog
-        if: steps.published.outputs.already != 'true'
-        run: node --test test/templates-sync.test.mjs
-        env:
-          SKILL_LIVE_REGISTRY: "1"
-
       - name: Update package version
         if: steps.published.outputs.tagged != 'true' && steps.source.outputs.bumped != 'true'
         env:
           VERSION: ${{ steps.validate.outputs.version }}
         run: node scripts/set-release-version.mjs "$VERSION"
 
-      # The plugin folder and the three marketplace manifests are generated from
-      # scripts/plugin.source.json and skills/. --pin first moves the launcher
-      # in that source to the @extension.dev/mcp version npm serves today, so
-      # every release of the plugin starts the server at an exact, current
-      # version instead of a pin nobody remembered to move.
+      # The plugin folders, the marketplace manifests and gemini-extension.json
+      # are generated from scripts/plugin.source.json and skills/. --pin first
+      # moves the launcher in that source to the @extension.dev/mcp version npm
+      # serves today, so every release of the plugin starts the server at an
+      # exact, current version instead of a pin nobody remembered to move.
       - name: Pin the launcher to the published server and regenerate the plugin
         if: steps.published.outputs.tagged != 'true' && steps.source.outputs.bumped != 'true'
         run: node scripts/build-plugin.mjs --pin
+
+      # The live reads run after the pin moved, against the version this
+      # release will start. The Test step above reads the MCP checkout at its
+      # head, so only SKILL_RELEASE_PIN catches a skill that teaches a tool
+      # the published server does not list yet. When it fails, release the
+      # MCP server first and run this again.
+      - name: Template slugs and the pinned MCP release against the live registries
+        if: steps.published.outputs.already != 'true'
+        run: node --test test/templates-sync.test.mjs test/mcp-sync.test.mjs
+        env:
+          SKILL_LIVE_REGISTRY: "1"
+          SKILL_RELEASE_PIN: "1"
+          EXTENSION_JS_REPO: ${{ github.workspace }}/extension.js
+          EXTENSION_DEV_MCP_REPO: ${{ github.workspace }}/mcp
 
       - name: Upgrade npm for staging
         if: steps.published.outputs.already != 'true'

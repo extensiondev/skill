@@ -41,20 +41,33 @@ Claude Code:
 /plugin install extension-dev@extensiondev
 ```
 
+The install asks which tools to start (`local`, the default, or
+`local,platform`) and for an optional extension.dev access token, which is
+kept in the system's secure storage. Both can be left as they are.
+
 Codex:
 
 ```
 codex plugin marketplace add extensiondev/skill
 ```
 
+Then install `extension-dev` from the Plugins Directory. Codex gets the
+hosted server at `https://mcp.extension.dev/mcp`, signed in over OAuth.
+
 Copilot CLI:
 
 ```
 copilot plugin marketplace add extensiondev/skill
+copilot plugin install extension-dev@extensiondev
 ```
 
-Cursor reads this folder as a plugin from a marketplace that imports the
-repository. Without a plugin host, the two halves install on their own:
+Grok Build (formerly Cursor): on a Teams or Enterprise plan an admin
+imports `https://github.com/extensiondev/skill` as a team marketplace
+(Dashboard, Plugins & MCPs), and the plugin shows under Customize. On any
+plan, copy this folder to `~/.cursor/plugins/local/extension-dev` and
+reload the window.
+
+Without a plugin host, the two halves install on their own:
 `npx skills add extensiondev/skill` for the skill, and
 `claude mcp add extension-dev -- npx -y @extension.dev/mcp` (or the same
 command in your client) for the server.
@@ -88,7 +101,8 @@ The server starts with its local tools, which need no account:
 
 Publishing, store submission and releases are platform tools on
 extension.dev. They stay off until the server starts with
-`--features=local,platform`, and they ask for a login the first time. The
+`--features=local,platform`, and they ask for a login the first time. In
+Claude Code, pick `local,platform` in the plugin's Tools option instead. The
 full reference is at https://docs.extension.dev/tools/mcp.
 
 ## What it runs, sends and fetches

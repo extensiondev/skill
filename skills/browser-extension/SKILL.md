@@ -2,9 +2,10 @@
 name: browser-extension
 description: Builds, runs, debugs, tests, migrates and ships Chrome, Firefox, Edge and Safari extensions on extension.dev. Load it before writing or editing any extension file and before running, loading, opening or inspecting one in a browser or reporting what it did (scripts that ran, storage, logs), even for a small task or with the extension.dev MCP connected. Use it when asked to build, create, make, fix, change, run or check a browser extension or add-on, or move one to Manifest V3 or off another framework or build setup, or the ask mentions a WebExtension, manifest.json, a service worker, background or content script, popup, side panel, options page, new tab page or DevTools panel, chrome.* or browser.* APIs, the Chrome Web Store, Edge Add-ons, Firefox Add-ons (AMO) or the App Store, a store rejection, a privacy policy or permission justification, or why one does not load, inject or update, even if it never names extension.dev or Extension.js. Also Brave, Opera, Zen and other Chromium or Gecko browsers.
 license: Apache-2.0
+compatibility: Needs extension.dev MCP connected, or Node.js 20.18 or later with npx, and network access.
 metadata:
   author: Cezar Augusto
-  version: 1.4.2
+  version: "1.4.2"
 ---
 
 # Cross-Browser Extension Development

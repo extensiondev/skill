@@ -16,6 +16,67 @@
 - Two tests hold the suite: every case has a prompt and a grader and mocks
   only the plugin's own server, and every mocked tool is one the MCP server
   still registers.
+- The skill teaches the MCP tools by the names the server now registers:
+  `extension_logs_read`, `extension_templates_read`,
+  `extension_installed_read`, `extension_feature_plan`,
+  `extension_release_read` and `extension_submission_read`, and
+  `extension_approvals_request` in place of `extension_submit_check`. The
+  plugin still starts `@extension.dev/mcp@11.3.0`, which does not list
+  them, so this skill ships only after the server release that does.
+- A release run fails when the skill teaches a tool the pinned server
+  version does not list. The run moves the pin to the newest
+  `@extension.dev/mcp` on npm, then reads the tool list that version was
+  tagged with. `mcp-sync` holds the check behind `SKILL_RELEASE_PIN=1`, so
+  everyday CI, which reads the server at its head, stays as it was.
+- `store-md.md` teaches the STORE.md listing sections for other languages.
+- The skill names the Firefox store Firefox Add-ons and its reviewer
+  Mozilla.
+- The plugin declares the hosts the server's `docs/network.json` lists,
+  `api.github.com` among them, and `mcp-sync` fails when the two differ.
+- Every manifest carries keywords in the words people type ("browser
+  extension", "manifest v3", "content script") in place of hyphenated
+  slugs, which is what Kiro matches a message against.
+- A release stages every file the plugin build writes, the Codex bundle
+  included, from the paths the generator reports.
+- The npm package ships what its `files` field names and nothing dangling.
+  `NOTICE` and `TRADEMARK.md`, which never existed, leave the list, and so
+  does `.claude-plugin/`, whose marketplace pointed at a `plugin/` folder
+  the tarball does not carry. A test holds both.
+- The Claude Code plugin asks for two options on install, both optional:
+  Tools (`local`, the default, or `local,platform`) and an extension.dev
+  access token, stored as a sensitive value. They reach the server as
+  `EXTENSION_DEV_FEATURES` and `EXTENSION_DEV_TOKEN`. With no answer the
+  server starts with the local tools and no token. The Tools picker needs
+  Claude Code 2.1.271 or later.
+- `gemini-extension.json` gives a tool call 21 minutes (`timeout:
+  1260000`), past the 20 minutes a Safari build may take and Gemini CLI's
+  10 minute default, and declares the access token as a sensitive setting.
+- The Codex bundle is the portable `plugin.json` alone. Codex reads
+  `extensions["com.openai"]` from it in place of the whole
+  `.codex-plugin/plugin.json` overlay, so the overlay and its `skills`
+  field are gone. The interface carries `brandColor: "#000000"`. The Codex
+  marketplace names itself with `interface.displayName` and its entry
+  drops `version`, which the format does not define.
+- `plugin/plugin.json` drops `extensions["com.github.copilot"].logo`, a
+  key the Copilot CLI plugin reference does not define. The portable
+  manifests are checked against the Agent Plugins 1.0 schemas, vendored in
+  `test/fixtures/agent-plugins-1.0.0.json` with their source and date.
+- A root `.cursor-plugin/marketplace.json` points at `plugin/`, so the
+  repository can be imported as a marketplace with the plugin in a
+  subfolder.
+- `SKILL.md` carries a `compatibility` line and writes `metadata.version`
+  as a quoted string, as the Agent Skills specification defines both. The
+  release script keeps the quotes.
+- The skill carries `agents/openai.yaml`, the optional sidecar ChatGPT and
+  Codex read: a display name, a starter prompt, and a dependency on the
+  hosted server at `https://mcp.extension.dev/mcp`.
+- The READMEs write two renamed clients with both names, Grok Build
+  (formerly Cursor) and Devin Desktop (formerly Windsurf), lead the Google
+  lane with Antigravity and keep Gemini CLI as a note under it, give Grok
+  Build, Codex and Copilot CLI an install path of their own, and write the
+  server install one way: `claude mcp add extension-dev -- npx -y
+  @extension.dev/mcp`. The npm lane points at `npx skills
+  experimental_sync`, the command skills-npm is merging into.
 
 ## 1.4.2
 

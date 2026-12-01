@@ -1,5 +1,8 @@
 {
   "name": "extensiondev",
+  "interface": {
+    "displayName": "extension.dev"
+  },
   "plugins": [
     {
       "name": "extension-dev",
@@ -12,8 +15,7 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools",
-      "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent.",
-      "version": "1.4.2"
+      "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent."
     }
   ]
 }

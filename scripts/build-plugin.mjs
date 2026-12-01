@@ -67,6 +67,7 @@ export function renderPlugin(source) {
   const stdio = launcher(source);
   const skillDir = join("skills", source.skill);
   const icon = `./${ICON_PATH}`;
+  const { features, token } = source.config;
   const metadata = {
     description: source.description,
     version: source.version,
@@ -89,6 +90,30 @@ export function renderPlugin(source) {
       privacyPolicyUrl: source.urls.privacyPolicy,
       termsOfServiceUrl: source.urls.termsOfService,
       network: { hosts: source.network.hosts },
+      userConfig: {
+        features: {
+          type: "string",
+          title: features.title,
+          description: features.description,
+          options: features.options,
+          default: features.default,
+        },
+        access_token: {
+          type: "string",
+          title: token.title,
+          description: token.description,
+          sensitive: true,
+        },
+      },
+      mcpServers: {
+        [source.server.name]: {
+          ...stdio,
+          env: {
+            [features.env]: "${user_config.features}",
+            [token.env]: "${user_config.access_token}",
+          },
+        },
+      },
     }),
   );
   put(join(pluginDir, ".mcp.json"), json({ mcpServers: { [source.server.name]: stdio } }));
@@ -105,6 +130,7 @@ export function renderPlugin(source) {
     privacyPolicyURL: source.urls.privacyPolicy,
     termsOfServiceURL: source.urls.termsOfService,
     defaultPrompt: source.prompts,
+    brandColor: source.brandColor,
     logo: icon,
     composerIcon: icon,
   });
@@ -115,10 +141,7 @@ export function renderPlugin(source) {
       $schema: AGENT_PLUGINS_SCHEMA,
       name: source.name,
       ...metadata,
-      extensions: {
-        "com.openai": { interface: openaiInterface(source.longDescription) },
-        "com.github.copilot": { logo: ICON_PATH },
-      },
+      extensions: { "com.openai": { interface: openaiInterface(source.longDescription) } },
     }),
   );
   put(
@@ -176,10 +199,6 @@ export function renderPlugin(source) {
     }),
   );
   put(
-    join(codexDir, ".codex-plugin", "plugin.json"),
-    json({ name: source.name, ...metadata, skills: "./skills/", interface: codexInterface }),
-  );
-  put(
     join(codexDir, "mcp.json"),
     json({
       $schema: AGENT_PLUGINS_MCP_SCHEMA,
@@ -217,6 +236,7 @@ export function renderPlugin(source) {
     join(".agents", "plugins", "marketplace.json"),
     json({
       name: source.marketplace.name,
+      interface: { displayName: source.displayName },
       plugins: [
         {
           name: source.name,
@@ -224,9 +244,17 @@ export function renderPlugin(source) {
           policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
           category: source.category.codex,
           description: source.description,
-          version: source.version,
         },
       ],
+    }),
+  );
+  put(
+    join(".cursor-plugin", "marketplace.json"),
+    json({
+      name: source.marketplace.name,
+      owner: { name: source.author.name, email: source.author.email },
+      metadata: { description: source.marketplace.description },
+      plugins: [{ name: source.name, source: pluginDir, description: source.description }],
     }),
   );
   put(
@@ -235,7 +263,10 @@ export function renderPlugin(source) {
       name: source.name,
       version: source.version,
       description: source.description,
-      mcpServers: { [source.server.name]: stdio },
+      mcpServers: { [source.server.name]: { ...stdio, timeout: source.gemini.timeoutMs } },
+      settings: [
+        { name: token.title, description: token.description, envVar: token.env, sensitive: true },
+      ],
     }),
   );
   put(
@@ -287,6 +318,7 @@ function currentFiles(source) {
     join(pluginDir, "mcp_config.json"),
     join(pluginDir, "LICENSE"),
     join(".claude-plugin", "marketplace.json"),
+    join(".cursor-plugin", "marketplace.json"),
     join(".agents", "plugins", "marketplace.json"),
     join(".github", "plugin", "marketplace.json"),
     "gemini-extension.json",

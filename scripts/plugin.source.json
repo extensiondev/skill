@@ -81,6 +81,7 @@
   ],
   "skill": "browser-extension",
   "icon": "assets/icon-512.png",
+  "brandColor": "#000000",
   "antigravity": {
     "description": "extension.dev MCP is the MCP server for building browser extensions. Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions.",
     "homepage": "https://docs.extension.dev/tools/mcp",
@@ -91,6 +92,26 @@
     "name": "extension-dev",
     "package": "@extension.dev/mcp",
     "version": "11.3.0"
+  },
+  "config": {
+    "features": {
+      "env": "EXTENSION_DEV_FEATURES",
+      "title": "Tools",
+      "description": "local runs everything on this machine with no account. local,platform adds publishing, store submission and releases on extension.dev, which ask for a login.",
+      "options": [
+        "local",
+        "local,platform"
+      ],
+      "default": "local"
+    },
+    "token": {
+      "env": "EXTENSION_DEV_TOKEN",
+      "title": "extension.dev access token",
+      "description": "Optional. An extension.dev access token the platform tools send in place of the browser login. Leave it empty to log in when a platform tool first needs it."
+    }
+  },
+  "gemini": {
+    "timeoutMs": 1260000
   },
   "marketplace": {
     "name": "extensiondev",

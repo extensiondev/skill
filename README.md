@@ -15,7 +15,7 @@
 npx skills add extensiondev/skill
 ```
 
-@extension.dev/skill is an Agent Skill for Claude Code, Cursor, GitHub Copilot, Codex, Windsurf and any agent that supports the open [Agent Skills](https://agentskills.io) format. Your agent learns to build, debug and publish one extension for every browser.
+@extension.dev/skill is an Agent Skill for Claude Code, Grok Build (formerly Cursor), GitHub Copilot, Codex, Devin Desktop (formerly Windsurf) and any agent that supports the open [Agent Skills](https://agentskills.io) format. Your agent learns to build, debug and publish one extension for every browser.
 
 [Documentation](https://extension.dev) · [extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp) · [Extension.js](https://extension.js.org) · [Discord](https://discord.gg/BRqbPDfPxb)
 
@@ -49,9 +49,9 @@ assertions; the no-skill baseline passed 10/15. Details and reproduction in
 
 <div align="center">
 
-| <img alt="Claude Code" src="https://media.extension.land/logos/devtools/claude-code.svg" width="70"> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/cursor-dark.svg"><img alt="Cursor" src="https://media.extension.land/logos/devtools/cursor.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/github-copilot-dark.svg"><img alt="GitHub Copilot" src="https://media.extension.land/logos/devtools/github-copilot.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/codex-dark.svg"><img alt="Codex" src="https://media.extension.land/logos/devtools/codex.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/windsurf-dark.svg"><img alt="Windsurf" src="https://media.extension.land/logos/devtools/windsurf.svg" width="70"></picture> |
+| <img alt="Claude Code" src="https://media.extension.land/logos/devtools/claude-code.svg" width="70"> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/cursor-dark.svg"><img alt="Grok Build (formerly Cursor)" src="https://media.extension.land/logos/devtools/cursor.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/github-copilot-dark.svg"><img alt="GitHub Copilot" src="https://media.extension.land/logos/devtools/github-copilot.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/codex-dark.svg"><img alt="Codex" src="https://media.extension.land/logos/devtools/codex.svg" width="70"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://media.extension.land/logos/devtools/windsurf-dark.svg"><img alt="Devin Desktop (formerly Windsurf)" src="https://media.extension.land/logos/devtools/windsurf.svg" width="70"></picture> |
 | :-: | :-: | :-: | :-: | :-: |
-| Claude Code | Cursor | GitHub Copilot | Codex | Windsurf |
+| Claude Code | Grok Build (formerly Cursor) | GitHub Copilot | Codex | Devin Desktop (formerly Windsurf) |
 
 </div>
 
@@ -70,35 +70,77 @@ Installs into every agent detected on your machine. Use `-g` for user scope
 instead of project scope, or `-a claude-code` (or `-a cursor`, `-a copilot`,
 ...) to target one agent.
 
-### Claude Code, native plugin flow
+### The plugin: the skill and the server together
+
+The `extension-dev` plugin in [`plugin/`](plugin/) carries the skill and
+extension.dev MCP, pinned to one published version, with one manifest per
+client. It is generated from `scripts/plugin.source.json`, and so is every
+marketplace file at the repository root.
+
+#### Claude Code
 
 ```
 /plugin marketplace add extensiondev/skill
 /plugin install extension-dev@extensiondev
 ```
 
-The `extension-dev` plugin in [`plugin/`](plugin/) carries the skill and the
-extension.dev MCP, pinned to one published version, with a manifest for
-Cursor, Copilot CLI and Antigravity beside the Claude Code one. Codex
-installs [`plugin-codex/`](plugin-codex/), the same skill with the hosted
-extension.dev MCP at `https://mcp.extension.dev/mcp`, signed in over OAuth.
-Both folders are generated from `scripts/plugin.source.json`. Gemini CLI reads the
-`gemini-extension.json` at the repository root (the same source generates
-it) and finds the skill under `skills/`:
+The install asks two things and both can be left as they are: which tools
+to start (`local`, the default, or `local,platform` for publishing, store
+submission and releases) and an extension.dev access token, kept in the
+system's secure storage, for a machine where the browser login is not an
+option.
+`/plugin configure extension-dev@extensiondev` opens the same two fields
+later.
 
-```bash
-gemini extensions install https://github.com/extensiondev/skill
-```
-
-### Antigravity
+#### Antigravity
 
 ```bash
 agy plugin install https://github.com/extensiondev/skill/tree/main/plugin
 ```
 
-Point it at the `plugin/` folder: the repository root installs as a Gemini
-CLI extension instead, without the plugin's logo, starter prompts or tool
-timeout.
+Point it at the `plugin/` folder, which carries the logo, the starter
+prompts and a 21 minute tool timeout.
+
+Gemini CLI, where it is still in use, installs the repository root as an
+extension. It reads `gemini-extension.json` and the skill under `skills/`,
+gives a tool call the same 21 minutes and asks for the optional access
+token:
+
+```bash
+gemini extensions install https://github.com/extensiondev/skill
+```
+
+#### Codex
+
+```bash
+codex plugin marketplace add extensiondev/skill
+```
+
+Then install `extension-dev` from the Plugins Directory. Codex gets
+[`plugin-codex/`](plugin-codex/), the same skill with the hosted
+extension.dev MCP at `https://mcp.extension.dev/mcp`, signed in over OAuth.
+
+#### Grok Build (formerly Cursor)
+
+On a Teams or Enterprise plan, an admin imports the repository as a team
+marketplace: Dashboard, Plugins & MCPs, new marketplace, then paste
+`https://github.com/extensiondev/skill`. The plugin then shows under
+Customize for everyone on the team. On any plan, load it as a local plugin:
+
+```bash
+git clone https://github.com/extensiondev/skill
+mkdir -p ~/.cursor/plugins/local
+cp -R skill/plugin ~/.cursor/plugins/local/extension-dev
+```
+
+Restart the editor, or run Developer: Reload Window.
+
+#### Copilot CLI
+
+```bash
+copilot plugin marketplace add extensiondev/skill
+copilot plugin install extension-dev@extensiondev
+```
 
 ### GitHub CLI
 
@@ -115,10 +157,12 @@ so it can ride your dependency tree and update with `npm update`:
 npm i -D @extension.dev/skill
 ```
 
-The package declares the `agents.skills` field, so npm-aware skill
-installers (for example [skills-npm](https://github.com/antfu/skills-npm),
-via a `"prepare": "skills-npm"` script) link it into your agents
-automatically on install. Manual fallback for Claude Code:
+The package declares the `agents.skills` field, so an npm-aware skill
+installer links it into your agents after an install. The `skills` CLI does
+it with `npx skills experimental_sync -y` (still marked experimental), and
+[skills-npm](https://github.com/antfu/skills-npm), which is merging into
+that command, does it from a `"prepare": "skills-npm"` script. Manual
+fallback for Claude Code:
 
 ```bash
 cp -R node_modules/@extension.dev/skill/skills/browser-extension .claude/skills/
@@ -135,8 +179,11 @@ For any browser-extension work, read .agents/skills/browser-extension/SKILL.md b
 ### Pair with extension.dev MCP
 
 ```bash
-claude mcp add extension-dev npx @extension.dev/mcp
+claude mcp add extension-dev -- npx -y @extension.dev/mcp
 ```
+
+A client that connects to a remote server can use the hosted one at
+`https://mcp.extension.dev/mcp` instead, signed in over OAuth.
 
 ## Your first prompt
 
@@ -160,6 +207,7 @@ plugin-codex/                  The Codex plugin: the skill plus the hosted MCP s
 skills/
   browser-extension/
     SKILL.md                     Triggering metadata + workflow + core rules
+    agents/openai.yaml           Name, prompt and hosted server for ChatGPT and Codex
     references/
       templates.md               50+ template catalog as a pattern library
       project-structure.md       Layout, entry wiring, special folders, env vars
@@ -241,8 +289,10 @@ npx skills-ref validate skills/browser-extension
 
 - `skill-structure` validates frontmatter, reference links, the
   progressive-disclosure line budget, version sync across the plugin
-  manifests, and copy conventions. It also asserts that every eval case has
-  a prompt and a grader and mocks only the plugin's own server.
+  manifests, the portable manifests against the Agent Plugins 1.0 schemas,
+  what the npm package ships, and copy conventions. It also asserts that
+  every eval case has a prompt and a grader and mocks only the plugin's own
+  server.
 - `conventions-sync` asserts the documented conventions against an
   engine checkout (`EXTENSION_JS_REPO` env var, or a sibling
   `extension.js` directory) and skips when none is present. CI should check
@@ -258,7 +308,8 @@ npx skills-ref validate skills/browser-extension
   the version in `scripts/plugin.source.json`, and the live step fails when
   that version is not on npm or when the MCP checkout carries a newer
   version that npm already serves (`npm run plugin:pin -- <version>` moves
-  it).
+  it). A release run also fails when the skill teaches a tool the pinned
+  version does not list, so the server is released first.
 - `framework-migration` asserts that SKILL.md routes a project from another
   extension framework to its reference by the project's files, that the
   reference covers every construct the migration eval fixtures use, and

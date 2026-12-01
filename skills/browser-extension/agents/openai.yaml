@@ -1,0 +1,13 @@
+interface:
+  display_name: "Browser extensions"
+  short_description: "Build, run, debug, test and ship browser extensions"
+  brand_color: "#000000"
+  default_prompt: "Create a Chrome extension that highlights every external link on the page, and prove it injects."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "extension-dev"
+      description: "extension.dev MCP"
+      transport: "streamable_http"
+      url: "https://mcp.extension.dev/mcp"
