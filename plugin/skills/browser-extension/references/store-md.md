@@ -49,8 +49,8 @@ write (the rule above).
 
 Before writing a first `STORE.md`, call `extension_submission_read` with
 `action: "preflight"` when the tool is in the session. Called from the
-project's own directory it answers `value.readiness.listingDraft` (The
-listing draft, below): save the draft's `storeMd` as it is, write each
+project's own directory, or with `projectPath`, it answers
+`value.readiness.listingDraft` (The listing draft, below): save the draft's `storeMd` as it is, write each
 `agentWrites` line, and show the owner every `ownerAnswers` row. Write the
 file by hand, from the Structure below and the manifest, only when the tool
 is absent or its answer carries no draft.
@@ -313,15 +313,17 @@ tell the person the submission is on its way.
 ## The listing draft
 
 `extension_submission_read` `preflight` (inputs `action`, `browsers`,
-`project`, `detail`; the tool lists no path input) also answers
+`project`, `projectPath`, `detail`) also answers
 `value.readiness.listingDraft` when the server read the project's code on
-this machine. With no path, the server reads the client's directory (its
+this machine. `projectPath` is the extension's folder, the one that holds
+`manifest.json` or `package.json`. With no path, the server reads the client's directory (its
 single MCP root, else the server's working directory) when that directory
 itself holds `src/manifest.json` or `manifest.json` and is not another
 project's folder, and names the directory it read in `warnings`; it tries
 no folder above or below. An answer without the draft means the server
-read no project folder: write `STORE.md` from the shape above and the
-manifest, and put every data-use and privacy row to the owner yourself
+read no project folder: pass `projectPath` (the extension project root)
+and call again. Only when that answer has no draft either, write
+`STORE.md` from the shape above and the manifest, and put every data-use and privacy row to the owner yourself
 (Writing the first file, above). The draft writes nothing;
 it hands the agent the file to save, the lines to write and the rows to put
 to the owner:

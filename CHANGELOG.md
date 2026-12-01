@@ -41,12 +41,14 @@
 - The `compatibility` line and the plugin README state Node.js 22.12, the
   floor `@extension.dev/mcp` and the `extension` CLI declare, in place of
   20.18. `mcp-sync` reads the floor from the server's `engines`.
-- The skill no longer tells the agent to pass `projectPath` to
-  `extension_submission_read`, which lists no such input. It says what the
-  `preflight` answers when the listing draft is absent, and the listing
-  draft and release loop text follow the server's answer: `file`,
-  `prefilledFrom`, the gallery's `source`, and `foldCall` as an approval
-  request. The eval mocks carry the same `foldCall` and `source`.
+- The skill names `projectPath` among the inputs `extension_submission_read`
+  lists, and offers it before a hand-written `STORE.md`: a `preflight`
+  that answers no listing draft is called again with the project root. It
+  says what the `preflight` answers when the draft is still absent, and
+  the listing draft and release loop text follow the server's answer:
+  `file`, `prefilledFrom`, the gallery's `source`, and `foldCall` as an
+  approval request. The eval mocks carry the same `foldCall` and `source`,
+  and list the inputs the server lists.
 - `debugging.md`, the README and the plugin README say that a client which
   cannot run a local process connects the hosted server at
   `https://mcp.extension.dev/mcp` under the same server name,

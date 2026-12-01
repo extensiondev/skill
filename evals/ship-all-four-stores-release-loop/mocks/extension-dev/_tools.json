@@ -154,6 +154,10 @@
             "type": "string",
             "description": "Label; default the built manifest's version."
           },
+          "projectPath": {
+            "type": "string",
+            "description": "The extension's folder (manifest.json or package.json)."
+          },
           "detail": {
             "type": [
               "boolean",

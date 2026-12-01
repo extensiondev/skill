@@ -455,7 +455,8 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
 1. Run `extension_submission_read` `preflight` with `browsers`.
 2. When `value.readiness.listingDraft` is in the answer, save its `storeMd`
    at the project root when it is given, or add the `fromCode` lines to the
-   existing file. Without a draft, write `STORE.md` from store-md.md.
+   existing file. Without a draft, call again with `projectPath` (the
+   project root); still none, write `STORE.md` from store-md.md.
 3. Write every `agentWrites` line from its `facts`, inside its `limit`, under
    its `section`.
 4. Show the owner every `ownerAnswers` row on its own, never grouped, with
