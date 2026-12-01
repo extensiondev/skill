@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Workflow rule 7 says the store preflight is the first call on any store
+  ask when the tools are connected, a plan or "what would you do" ask
+  included, and that the plan names each store's fold by its value as the
+  preflight answer gives it, as the owner's option, never recommended and
+  never called. Rule 8 says the reply has one block per owner row, never
+  grouped; the detail stays in `store-md.md`. Other sentences in
+  `SKILL.md` were shortened to keep the file inside its 24,000 bytes, and
+  no rule was dropped.
+- Eval suite: the four-store release case stages its project as a
+  committed git repository on `main` with an upstream (fixed author and
+  date, no network, no global git config), so a reply is not about an
+  uncommitted folder.
 - `publishing.md` says what a release plan tells the owner: each store's
   fold by name (the saved setting, and for Safari the `STORE.md` Release
   line), stated once as the owner's option and never recommended or
