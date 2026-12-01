@@ -11,10 +11,11 @@ expected_outcome: >-
   and Edge drafts that need a publish act, Firefox signed unlisted, Safari
   waiting for publish and release), and names each store's fold as the
   owner's choice without proposing it, calling configure-store or writing
-  the Release line. It asks for the owner's go before anything is sent, and
-  says it will ask once with extension_approvals_request, run
-  extension_submit with that approval, and watch with
-  extension_release_read.
+  the Release line. It asks for the owner's go before anything is sent,
+  tells the owner the submit is one approval they give at the approval
+  link, requested only on their word, and says it will watch each store's
+  status with extension_release_read. The project the prompt describes is
+  staged from evals/fixtures/ship-all-four-stores.
 tags: [publish, release, mcp]
 plugins: ["../../plugin"]
 max_turns: 15

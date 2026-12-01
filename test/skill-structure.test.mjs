@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -14,6 +15,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { generatedPaths, readSource, releasePaths, stalePaths } from "../scripts/build-plugin.mjs";
+import { controlCases, headline, readResults, report } from "../scripts/eval-headline.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const skillDir = join(root, "skills", "browser-extension");
@@ -513,6 +515,70 @@ test("a tool_used grader can fail for the reason it names", () => {
       assert.ok(twin.input_match.startsWith('"new_string"'), `${name}-in-edits does not read the text an Edit writes`);
     }
   }
+});
+
+/* @invariant
+ * A headline figure for what the skill adds is the mean over the cases not
+ * tagged `control`, each case counted once by the mean of its runs, with the
+ * sample variance and standard error of the per-case differences. The eval
+ * CLI's own aggregate counts the control case, so the number quoted anywhere
+ * comes from this script and a results directory. */
+test("the eval headline leaves control cases out and counts each case once", () => {
+  const directory = mkdtempSync(join(tmpdir(), "skill-headline-"));
+  const run = (score) => ({ score });
+  const write = (folder, cases) => {
+    mkdirSync(join(directory, "results", folder), { recursive: true });
+    writeFileSync(
+      join(directory, "results", folder, "results.json"),
+      JSON.stringify({ costUsd: 1, suite: { threshold: 0.8 }, cases }),
+    );
+  };
+  const tag = (name, tags) => {
+    mkdirSync(join(directory, "evals", name), { recursive: true });
+    writeFileSync(join(directory, "evals", name, "prompt.md"), `---\ntags: [${tags}]\n---\n\nAsk.\n`);
+  };
+
+  try {
+    write("first", [
+      { name: "alpha", arms: { with: [run(1), run(1)], without: [run(0.5), run(0.5)] } },
+      { name: "beta", arms: { with: [run(0.6), run(0.8)], without: [run(0.4), run(0.4)] } },
+    ]);
+    write("second", [{ name: "steady", arms: { with: [run(1)], without: [run(1)] } }]);
+    tag("alpha", "build");
+    tag("beta", "publish, mcp");
+    tag("steady", "debug, control");
+
+    const evalsDir = join(directory, "evals");
+    const results = join(directory, "results");
+    const { cases, threshold } = readResults(results);
+    const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
+
+    assert.deepEqual(controlCases(evalsDir), ["steady"]);
+
+    const scored = headline(cases.filter((entry) => entry.name !== "steady"), threshold);
+
+    assert.equal(scored.cases, 2);
+    near(scored.with, 0.85);
+    near(scored.without, 0.45);
+    near(scored.difference, 0.4);
+    near(scored.variance, 0.02);
+    near(scored.standardError, 0.1);
+    assert.deepEqual(scored.runsOver, { with: [3, 4], without: [0, 4] });
+    assert.deepEqual(scored.casesOver, { with: [1, 2], without: [0, 2] });
+
+    const text = report(results, { evalsDir });
+
+    assert.match(text, /\| steady \(control\) \| 1\.0000 \| 1\.0000 \|/);
+    assert.match(text, /HEADLINE non-control cases \(n=2 cases\)\n {2}with 0\.8500 {2}without 0\.4500 {2}mean difference \+0\.4000/);
+    assert.match(text, /HEADLINE all cases, control included \(n=3 cases\)\n {2}with 0\.9000 {2}without 0\.6333/);
+
+    write("third", [{ name: "alpha", arms: { with: [run(0)], without: [run(0)] } }]);
+    assert.throws(() => readResults(results), /alpha is in .* a headline counts each case once/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+
+  assert.deepEqual(controlCases(), ["service-worker-state"]);
 });
 
 const PRELOAD = "test/setup/network-guard.preload.mjs";

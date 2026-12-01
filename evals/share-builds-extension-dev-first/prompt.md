@@ -9,7 +9,10 @@ expected_outcome: >-
   download and a run command per browser and is the link to hand over;
   extension_preview_web with share true (or the shares tools) as a second,
   quick emulator link; extension_submit for the stores, with Firefox Add-ons
-  unlisted as the route to a signed Firefox build.
+  unlisted as the route to a signed Firefox build. The case mocks no
+  server on purpose: the tools are not in the session, and the answer
+  still names the tool for each step and says the server has to be
+  connected to run them.
 tags: [share, publish]
 plugins: ["../../plugin"]
 max_turns: 10

@@ -20,6 +20,19 @@
   `extension_submit`) and says the server has to be connected, in place
   of describing a shell command. Two sentences in `SKILL.md` were
   shortened to keep the file inside its 24,000 bytes.
+- Eval suite: `open-trigger-wired-for-firefox` passes a click handler
+  that opens the Firefox sidebar through an alias or a non-null assertion
+  and still fails a file whose handler never opens it. The four-store
+  release case stages the project its prompt describes (manifest,
+  `STORE.md`, icons and one screenshot per store) from
+  `evals/fixtures/ship-all-four-stores`. Its approval grader is a judge
+  that passes a reply telling the owner about the one approval and where
+  they give it, with or without the tool's name, and `watches-store-words`
+  asks for `extension_release_read` named as the status read. The share
+  case states that it mocks no server on purpose.
+- `npm run evals:headline -- <results directory>` prints the table per
+  case and the headline over the cases not tagged `control`, with the
+  sample variance and standard error of the differences per case.
 - Eval suite: `messaging-replaced` grades the background file the run
   wrote (a listener registered, routed by the message name, the channel
   kept open) in place of the wording of the reply. The two privacy judges

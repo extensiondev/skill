@@ -33,6 +33,7 @@
     ]
   },
   "scripts": {
+    "evals:headline": "node scripts/eval-headline.mjs",
     "lint": "eslint .",
     "plugin:build": "node scripts/build-plugin.mjs",
     "plugin:check": "node scripts/build-plugin.mjs --check",

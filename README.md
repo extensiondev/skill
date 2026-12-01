@@ -256,7 +256,12 @@ arms measures the plugin with its server, not the skill text alone.
 `service-worker-state` is a control case, tagged `control`: the model
 solves it without the plugin, so it shows whether the skill makes a solved
 task worse and cannot show a gain. Leave it out of any headline figure for
-what the skill adds.
+what the skill adds. `npm run evals:headline -- <results directory>` reads
+the `results.json` files a run wrote (at the directory's root or one
+folder down) and prints the table per case and the headline over the
+cases not tagged `control`: the mean with and without the plugin, the mean
+difference, and the sample variance and standard error of the differences
+per case. A figure quoted anywhere comes from that output.
 
 Most graders are computed from the transcript and the files the run wrote
 (`regex`, `tool_used`, `file_exists`). A few use a judge model (`llm`) where

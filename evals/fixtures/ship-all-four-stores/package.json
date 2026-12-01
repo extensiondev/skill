@@ -1,0 +1,14 @@
+{
+  "name": "quote-keeper",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "extension dev",
+    "build": "extension build",
+    "preview": "extension preview"
+  },
+  "devDependencies": {
+    "extension": "^4.2.0"
+  }
+}
