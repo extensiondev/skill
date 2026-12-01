@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- The evals in `evals/` are a `claude plugin eval` suite for the plugin in
+  `plugin/`: nine case folders, each with a `prompt.md` and one grader per
+  file, in place of `evals/evals.json`. Most graders are computed from the
+  transcript and the files a run writes, and a judge model grades only what
+  needs judgment. The listing draft and the four-store release cases call
+  the MCP server through mocks, so no run reaches the real server.
+- A new `Evals` workflow runs the suite with a pinned model, a pass
+  threshold and a cost ceiling. It starts only by hand and reads its key
+  from the `ANTHROPIC_API_KEY` repository secret.
+- The README describes the eval suite the repository ships and how to run
+  it, and no longer quotes scores from the earlier format.
+- Two tests hold the suite: every case has a prompt and a grader and mocks
+  only the plugin's own server, and every mocked tool is one the MCP server
+  still registers.
+
 ## 1.4.2
 
 - A Codex plugin bundle, `plugin-codex/`, connects to the hosted MCP

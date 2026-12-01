@@ -4,3 +4,5 @@ extension-dev-workspace/
 
 # gitignore hygiene sweep
 .DS_Store
+evals/results/
+eval-results/

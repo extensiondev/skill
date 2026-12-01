@@ -31,7 +31,7 @@ Questions and ideas are welcome on [Discord](https://discord.gg/BRqbPDfPxb).
 ## Send a change
 
 - A change to an engine fact includes the engine source reference that backs it.
-- A behavioral change names the eval in `evals/` that covers it, or adds an assertion there.
+- A behavioral change names the eval case in `evals/` that covers it, or adds a grader there.
 - Write copy in American English, with no em dashes.
 - Leave the version and the changelog alone. The maintainers cut releases from CI.
 

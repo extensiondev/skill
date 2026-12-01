@@ -1,0 +1,6 @@
+---
+type: tool_used
+tool: mcp__plugin_extension-dev_extension-dev__extension_submit
+min: 0
+max: 0
+---

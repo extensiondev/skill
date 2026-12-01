@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,9 +14,8 @@ const reference = existsSync(referencePath)
   ? readFileSync(referencePath, "utf8")
   : "";
 
-const evals = JSON.parse(readFileSync(join(evalsDir, "evals.json"), "utf8"));
-const migrationEvals = evals.evals.filter((e) =>
-  e.eval_name.startsWith("migrate-"),
+const migrationCases = readdirSync(evalsDir).filter(
+  (name) => name.startsWith("migrate-") && existsSync(join(evalsDir, name, "prompt.md")),
 );
 
 const DETECTION_SIGNALS = [
@@ -52,25 +51,41 @@ const npmFacing = [
   join(root, "plugin", "README.md"),
 ];
 
-function fixtureText(evalCase) {
-  return evalCase.files
-    .map((f) => readFileSync(join(evalsDir, f), "utf8"))
+function fixtureDir(caseName) {
+  const script = readFileSync(join(evalsDir, caseName, "fixture.sh"), "utf8");
+  const copied = script.match(/\/\.\.\/fixtures\/([\w-]+)\//);
+
+  return copied ? join(evalsDir, "fixtures", copied[1]) : null;
+}
+
+function fixtureFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? fixtureFiles(join(dir, entry.name)) : [join(dir, entry.name)],
+  );
+}
+
+function fixtureText(caseName) {
+  return fixtureFiles(fixtureDir(caseName))
+    .map((file) => readFileSync(file, "utf8"))
     .join("\n");
 }
 
-test("the framework migration evals ship with every fixture they list", () => {
+test("every framework migration case copies a fixture folder that ships", () => {
   assert.ok(
-    migrationEvals.length >= 2,
-    `expected a migrate-* eval per source framework, found ${migrationEvals.length}`,
+    migrationCases.length >= 2,
+    `expected a migrate-* case per source framework, found ${migrationCases.length}`,
   );
-  for (const evalCase of migrationEvals) {
-    assert.ok(evalCase.files.length > 0, `${evalCase.eval_name} lists no fixture`);
-    for (const file of evalCase.files) {
-      assert.ok(
-        existsSync(join(evalsDir, file)),
-        `${evalCase.eval_name} lists ${file}, which does not exist`,
-      );
-    }
+  for (const caseName of migrationCases) {
+    assert.ok(
+      existsSync(join(evalsDir, caseName, "fixture.sh")),
+      `${caseName} has no fixture.sh to stage its project`,
+    );
+    const dir = fixtureDir(caseName);
+    assert.ok(dir, `${caseName}/fixture.sh copies no folder under evals/fixtures`);
+    assert.ok(
+      existsSync(dir) && fixtureFiles(dir).length > 0,
+      `${caseName}/fixture.sh copies ${dir}, which does not exist or is empty`,
+    );
   }
 });
 
@@ -91,7 +106,7 @@ test("SKILL.md routes a framework project to the migration reference by its file
 
 test("every construct the fixtures use has a replacement in the reference", () => {
   assert.ok(reference.length > 0, `${referenceName} does not exist`);
-  const fixtures = migrationEvals.map(fixtureText).join("\n");
+  const fixtures = migrationCases.map(fixtureText).join("\n");
   for (const construct of CONSTRUCTS) {
     assert.ok(
       fixtures.includes(construct),

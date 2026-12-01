@@ -187,16 +187,44 @@ An MCP server can expose a live-DOM probe, but nothing makes an agent think
 to call it when a content script silently fails to inject. Skills shape
 behavior before any tool is called.
 
-In the shipped benchmark (the first three tasks, cross-browser sidebar,
-injection debugging and service worker state, five graded assertions each,
-identical prompts), the skill run passed **15/15** assertions against 10/15
-for a no-skill baseline; the fourth task, store readiness, was run later as
-a single sample at 5/5 with the skill against 4/5 for the baseline. The
-baseline hand-rolled per-browser manifests with
-custom build scripts and debugged by opening four consoles manually; the
-skill run produced a single prefixed manifest and an evidence-driven
-debugging plan. The harness, fixtures, and assertion sets ship in `evals/`,
-so the numbers are reproducible.
+## Evals
+
+`evals/` holds a plugin eval suite for the plugin in `plugin/`, in the
+format `claude plugin eval` reads. Each of its nine cases is a folder with
+a `prompt.md` (the request a person would type) and one file per check
+under `graders/`. The cases cover a cross-browser sidebar, injection
+debugging, service worker state, store readiness, two framework
+migrations, sharing builds, a first listing draft and a four-store release.
+The cases that start from a project stage it from `evals/fixtures/` with a
+`fixture.sh`, and the two that call the MCP server answer from the mocks in
+their own `mocks/extension-dev/` folder, so no run reaches the real server
+or a store.
+
+Most graders are computed from the transcript and the files the run wrote
+(`regex`, `tool_used`, `file_exists`). A few use a judge model (`llm`) where
+the check needs judgment. The suite lives beside the plugin, not inside it,
+so installing the plugin does not download it.
+
+Every run is billed model usage on your account. From the repository root,
+with Claude Code 2.1.269 or later:
+
+```bash
+claude plugin eval . --scaffold --allow-tools Write Edit --no-publish
+```
+
+`--scaffold` runs each case's `fixture.sh`, and `--allow-tools Write Edit`
+lets the agent write the files the graders read. Each case runs three times
+with the plugin and three times without it, and the report shows both
+scores and their difference. Add `--case <name>` to run one case,
+`--ablation none` to skip the runs without the plugin, and
+`--max-cost-usd <usd>` to set a ceiling. With `--max-cost-usd 0` the command
+loads and checks every case, starts no run and exits 2, which is the way to
+check the suite's files without spending anything.
+
+The `Evals` workflow (`.github/workflows/evals.yml`) runs the same command
+with a pinned model, a pass threshold and a cost ceiling. It starts only
+when a maintainer starts it by hand and reads its key from the
+`ANTHROPIC_API_KEY` repository secret.
 
 ## Accuracy and versioning
 
@@ -213,13 +241,15 @@ npx skills-ref validate skills/browser-extension
 
 - `skill-structure` validates frontmatter, reference links, the
   progressive-disclosure line budget, version sync across the plugin
-  manifests, and copy conventions.
+  manifests, and copy conventions. It also asserts that every eval case has
+  a prompt and a grader and mocks only the plugin's own server.
 - `conventions-sync` asserts the documented conventions against an
   engine checkout (`EXTENSION_JS_REPO` env var, or a sibling
   `extension.js` directory) and skips when none is present. CI should check
   out [`extension-js/extension.js`](https://github.com/extension-js/extension.js)
   alongside this repo so the suite never silently skips.
-- `mcp-sync` asserts the stated tool count, every `extension_*` name, and
+- `mcp-sync` asserts the stated tool count, every `extension_*` name, every
+  tool an eval case mocks, and
   the CLI command and flag parity against the sibling MCP package and an
   engine checkout (`EXTENSION_DEV_MCP_REPO` and `EXTENSION_JS_REPO`,
   or sibling directories), skips those cells off CI when a source is
@@ -250,9 +280,9 @@ names the reference file to update. Bump the version pin when re-verifying.
 
 The skill content is plain markdown; edit, run `npm test`, and open a pull
 request. For changes to engine facts, include the engine source
-reference that backs the claim. The eval harness in `evals/` (prompts,
-fixtures, assertions) is the regression suite for behavioral changes; see
-the eval metadata files for the assertion sets.
+reference that backs the claim. The eval suite in `evals/` is the
+regression suite for behavioral changes; see [Evals](#evals) for its layout
+and how to run it.
 
 ## The extension.dev stack
 

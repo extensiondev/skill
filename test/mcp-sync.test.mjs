@@ -189,6 +189,41 @@ test(
   },
 );
 
+function mockedTools(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (!entry.isDirectory()) return [];
+    if (entry.name !== "mocks") return entry.name === "results" ? [] : mockedTools(full);
+
+    return readdirSync(full, { withFileTypes: true })
+      .filter((server) => server.isDirectory() && !server.name.startsWith("."))
+      .flatMap((server) =>
+        readdirSync(join(full, server.name))
+          .filter((file) => file.endsWith(".md") && !file.startsWith("_"))
+          .map((file) => ({ name: file.slice(0, -3), file: join(full, server.name, file) })),
+      );
+  });
+}
+
+/* @invariant
+ * An eval mock stands in for one tool of the MCP server, under the tool's
+ * own name. After a rename the old mock file still loads: the case hands the
+ * agent a tool the released server no longer has and grades a call nobody
+ * can make. */
+test(
+  "every tool an eval mocks is one the server still registers",
+  { skip: !mcpAvailable },
+  () => {
+    const live = new Set(liveTools());
+    const mocked = mockedTools(join(root, "evals"));
+
+    assert.ok(mocked.length > 0, "no eval case mocks an MCP tool; the walk found no mocks/ folder");
+    for (const { name, file } of mocked) {
+      assert.ok(live.has(name), `${file} mocks ${name}, which the MCP does not register`);
+    }
+  },
+);
+
 /* @invariant
  * The MCP's docs/network.json is the one list of hosts the server reaches,
  * and its own test fails when the source names a host the file does not
@@ -321,6 +356,12 @@ const FLAGS_OF_OTHER_TOOLS = {
   "--load-extension":
     "Chromium's own launch flag, named as the way never to load src/ (SKILL.md, cross-browser.md)",
   "--check": "node --check, named as a check that compiles nothing (project-structure.md)",
+  "--ablation": "claude plugin eval --ablation, Claude Code's own flag (README.md)",
+  "--allow-tools": "claude plugin eval --allow-tools, Claude Code's own flag (README.md)",
+  "--case": "claude plugin eval --case, Claude Code's own flag (README.md)",
+  "--max-cost-usd": "claude plugin eval --max-cost-usd, Claude Code's own flag (README.md)",
+  "--no-publish": "claude plugin eval --no-publish, Claude Code's own flag (README.md)",
+  "--scaffold": "claude plugin eval --scaffold, Claude Code's own flag (README.md)",
 };
 
 function cliFlags() {

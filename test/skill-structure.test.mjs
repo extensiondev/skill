@@ -279,6 +279,62 @@ test("the share rule names the build link and the channel link and where visibil
   }
 });
 
+function evalCaseDirs(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "results")
+    .flatMap((entry) => {
+      const full = join(dir, entry.name);
+      const isCase = existsSync(join(full, "prompt.md")) || existsSync(join(full, "case.yaml"));
+
+      return isCase ? [full] : evalCaseDirs(full);
+    });
+}
+
+/* @invariant
+ * `claude plugin eval` refuses a case with no grader and has nothing to send
+ * for a case with no prompt, and it answers a mocked tool only from a folder
+ * named after the server's key in the plugin's .mcp.json. A mock under any
+ * other folder name is ignored without a word, and the case then runs with
+ * the tool missing. */
+test("every eval case has a prompt and a grader, and mocks the plugin's own server", () => {
+  const evalsDir = join(root, "evals");
+  const cases = evalCaseDirs(evalsDir);
+  const server = readSource().server.name;
+
+  assert.ok(cases.length > 0, "evals/ holds no case");
+
+  for (const dir of cases) {
+    const promptPath = join(dir, "prompt.md");
+    assert.ok(existsSync(promptPath), `${dir} has no prompt.md`);
+
+    const body = readFileSync(promptPath, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+    assert.ok(body.trim().length > 0, `${promptPath} has no prompt below its frontmatter`);
+
+    const gradersDir = join(dir, "graders");
+    const graders = existsSync(gradersDir)
+      ? readdirSync(gradersDir).filter((name) => name.endsWith(".md"))
+      : [];
+    assert.ok(graders.length > 0, `${dir} has no grader under graders/`);
+    for (const grader of graders) {
+      assert.match(
+        readFileSync(join(gradersDir, grader), "utf8"),
+        /^---\n[\s\S]*?^type: \w+$[\s\S]*?\n---\n/m,
+        `${join(gradersDir, grader)} names no grader type in its frontmatter`,
+      );
+    }
+  }
+
+  for (const mocksDir of [evalsDir, ...cases].map((dir) => join(dir, "mocks"))) {
+    if (!existsSync(mocksDir)) continue;
+    const servers = readdirSync(mocksDir).filter((name) => !name.startsWith("."));
+    assert.deepEqual(
+      servers,
+      [server],
+      `${mocksDir} mocks a server the plugin's .mcp.json does not declare`,
+    );
+  }
+});
+
 const PRELOAD = "test/setup/network-guard.preload.mjs";
 const LIVE_LANES = [
   "node --test test/templates-sync.test.mjs",

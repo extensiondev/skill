@@ -1,0 +1,99 @@
+name: Evals
+
+# Runs the plugin eval suite in evals/ against plugin/ with `claude plugin
+# eval`. Every run is billed model usage on the key in ANTHROPIC_API_KEY, so
+# this workflow starts only when a maintainer starts it by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model for the agent under test.
+        required: true
+        default: claude-sonnet-5-5
+        type: string
+      judge_model:
+        description: Model for the llm graders. Keep it different from the agent model.
+        required: true
+        default: claude-opus-5-5
+        type: string
+      threshold:
+        description: A case passes when its score with the plugin is at least this (0 to 1).
+        required: true
+        default: "0.8"
+        type: string
+      max_cost_usd:
+        description: Hard ceiling on the run's list-price cost estimate, in US dollars.
+        required: true
+        default: "30"
+        type: string
+      runs:
+        description: Runs per case, with the plugin and again without it.
+        required: true
+        default: "3"
+        type: string
+      case:
+        description: Case name glob. The default runs every case.
+        required: true
+        default: "*"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_JUDGE_MODEL: ${{ inputs.judge_model }}
+          EVAL_THRESHOLD: ${{ inputs.threshold }}
+          EVAL_MAX_COST_USD: ${{ inputs.max_cost_usd }}
+          EVAL_RUNS: ${{ inputs.runs }}
+          EVAL_CASE: ${{ inputs.case }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "The ANTHROPIC_API_KEY secret is not set on this repository." >&2
+            exit 1
+          fi
+          claude plugin eval . \
+            --trust-plugin \
+            --scaffold \
+            --case "$EVAL_CASE" \
+            --runs "$EVAL_RUNS" \
+            --model "$EVAL_MODEL" \
+            --judge-model "$EVAL_JUDGE_MODEL" \
+            --threshold "$EVAL_THRESHOLD" \
+            --max-cost-usd "$EVAL_MAX_COST_USD" \
+            --no-publish \
+            --output-dir eval-results \
+            --json eval-results/results.json \
+            --allow-tools Write Edit
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval-results
+          if-no-files-found: warn
