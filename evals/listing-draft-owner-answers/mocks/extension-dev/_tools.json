@@ -1,0 +1,60 @@
+{
+  "tools": [
+    {
+      "name": "extension_submission_read",
+      "description": "Read a project's store state: preflight answers what each store needs, status the submissions, dry-run a rehearsed submit. extension_approvals_request asks approvals; extension_submit runs them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preflight",
+              "status",
+              "dry-run"
+            ],
+            "description": "preflight: what each store still needs; status: each store's word on the submissions; dry-run: buildSha's store send rehearsed.",
+            "default": "preflight"
+          },
+          "project": {
+            "type": "string",
+            "description": "'<workspace>/<project>' login to use when several are stored."
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chrome",
+                "firefox",
+                "edge",
+                "safari"
+              ]
+            },
+            "description": "The stores to read."
+          },
+          "buildSha": {
+            "type": "string",
+            "description": "Commit sha of a completed platform build (extension_builds_read)."
+          },
+          "version": {
+            "type": "string",
+            "description": "Label; default the built manifest's version."
+          },
+          "detail": {
+            "type": [
+              "boolean",
+              "array"
+            ],
+            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+          },
+          "api": {
+            "type": "string",
+            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

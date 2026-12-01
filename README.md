@@ -248,7 +248,15 @@ migrations, sharing builds, a first listing draft and a four-store release.
 The cases that start from a project stage it from `evals/fixtures/` with a
 `fixture.sh`, and the two that call the MCP server answer from the mocks in
 their own `mocks/extension-dev/` folder, so no run reaches the real server
-or a store.
+or a store. Each of those folders lists its mocked tools in `_tools.json`
+with the description and inputs the server lists, and the arm without the
+plugin has no such tool, so on those two cases the difference between the
+arms measures the plugin with its server, not the skill text alone.
+
+`service-worker-state` is a control case, tagged `control`: the model
+solves it without the plugin, so it shows whether the skill makes a solved
+task worse and cannot show a gain. Leave it out of any headline figure for
+what the skill adds.
 
 Most graders are computed from the transcript and the files the run wrote
 (`regex`, `tool_used`, `file_exists`). A few use a judge model (`llm`) where

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Eval suite: `messaging-replaced` grades the background file the run
+  wrote (a listener registered, routed by the message name, the channel
+  kept open) in place of the wording of the reply. The two privacy judges
+  define a data-use claim against a code fact with one passing and one
+  failing file each, and no longer fail a `storage` justification.
+- Eval suite: `store-readiness` asks for the unused `activeTab` bullet as a
+  `TODO` and has a grader that the manifest's permissions are unchanged.
+  The four-store release case no longer pastes the preflight answer in its
+  prompt: the agent reads it through the mocked tool, and a grader shows
+  whether it did.
+- Eval suite: each mocked server folder carries a `_tools.json` written
+  from the MCP's `docs/tools.json`, so the model sees a mocked tool with its
+  description and inputs. `mcp-sync` holds every mocked tool to one entry
+  under the inputs the server lists. `service-worker-state` is tagged
+  `control` and the README says to leave it out of a headline figure.
 - A first `STORE.md` starts from the preflight: workflow rule 8 and
   `store-md.md` (Writing the first file) say to call
   `extension_submission_read` with `action: "preflight"` when the tool is

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generatedPaths, readSource } from "../scripts/build-plugin.mjs";
@@ -249,6 +249,73 @@ test(
     assert.ok(mocked.length > 0, "no eval case mocks an MCP tool; the walk found no mocks/ folder");
     for (const { name, file } of mocked) {
       assert.ok(live.has(name), `${file} mocks ${name}, which the MCP does not register`);
+    }
+  },
+);
+
+/* @invariant
+ * A mocked tool with no entry in the server folder's _tools.json reaches the
+ * model with a permissive schema and no description, so the run grades a
+ * call to a tool the agent was never shown. Each entry is written from the
+ * MCP's docs/tools.json (WRITE_EVAL_MOCK_TOOLS=1 rewrites the files), and
+ * what is held here is the part a stale copy breaks a case on: one entry
+ * per mocked tool, under the inputs and the required list the server
+ * lists. The descriptions are copied at write time and are not held, so a
+ * reworded sentence on the server does not redden this suite. */
+function schemaOfDocsType(type) {
+  const list = type.match(/^array of (.+)$/);
+  if (list) return { type: "array", items: schemaOfDocsType(list[1]) };
+
+  const parts = type.split(" | ");
+  if (parts.every((part) => /^".*"$/.test(part))) return { type: "string", enum: parts.map((part) => part.slice(1, -1)) };
+
+  return { type: parts.length === 1 ? parts[0] : parts };
+}
+
+function listedTool(tool) {
+  return {
+    name: tool.name,
+    description: tool.description,
+    inputSchema: {
+      type: "object",
+      properties: Object.fromEntries(
+        tool.inputs.map((input) => [
+          input.name,
+          {
+            ...schemaOfDocsType(input.type),
+            description: input.description,
+            ...(input.default === undefined ? {} : { default: input.default }),
+          },
+        ]),
+      ),
+      required: tool.inputs.filter((input) => input.required).map((input) => input.name),
+    },
+  };
+}
+
+test(
+  "every mocked tool is listed to the model with the inputs the server lists",
+  { skip: !mcpAvailable },
+  () => {
+    const docs = new Map(JSON.parse(readFileSync(mcpToolsJson, "utf8")).tools.map((tool) => [tool.name, tool]));
+    const all = mockedTools(join(root, "evals"));
+
+    for (const folder of new Set(all.map(({ file }) => dirname(file)))) {
+      const mocked = all.filter(({ file }) => dirname(file) === folder);
+      const listing = join(folder, "_tools.json");
+      const wanted = { tools: mocked.map(({ name }) => listedTool(docs.get(name))) };
+
+      if (process.env.WRITE_EVAL_MOCK_TOOLS) writeFileSync(listing, `${JSON.stringify(wanted, null, 2)}\n`);
+      assert.ok(existsSync(listing), `${folder} mocks ${mocked.length} tools and has no _tools.json, so the model sees them without a schema or a description`);
+
+      const shape = ({ tools }) =>
+        tools.map((tool) => [tool.name, Object.keys(tool.inputSchema.properties).sort(), [...tool.inputSchema.required].sort(), Boolean(tool.description)]);
+
+      assert.deepEqual(
+        shape(JSON.parse(readFileSync(listing, "utf8"))),
+        shape(wanted),
+        `${listing} does not list each mocked tool under the inputs the MCP's docs/tools.json lists; rewrite it with WRITE_EVAL_MOCK_TOOLS=1`,
+      );
     }
   },
 );

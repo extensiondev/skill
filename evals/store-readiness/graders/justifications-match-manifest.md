@@ -1,6 +1,6 @@
 ---
 type: regex
 target: { source: file, path: 'STORE.md' }
-pattern: '^(?=[\s\S]*^- `?storage`?:\s*\S)(?=[\s\S]*^- `?contextMenus`?:\s*\S)(?=[\s\S]*^- `?activeTab`?:\s*\S)(?=[\s\S]*<all_urls>)'
+pattern: '^(?=[\s\S]*^- `?storage`?:\s*(?!TODO)\S)(?=[\s\S]*^- `?contextMenus`?:\s*(?!TODO)\S)(?=[\s\S]*^- `?activeTab`?:\s*TODO\b)(?=[\s\S]*<all_urls>)'
 flags: m
 ---

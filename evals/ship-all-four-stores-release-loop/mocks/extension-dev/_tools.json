@@ -1,0 +1,302 @@
+{
+  "tools": [
+    {
+      "name": "extension_approvals_request",
+      "description": "Request a workspace owner's approval of one act on extension.dev: a store submit, a release, a public visibility or channel, a slug rename or a share revoke. Nothing runs until the owner approves it. Answers value.approvalId, value.approvalUrl and value.runWhenApproved, the call to make once approved; extension_submit and extension_release_promote run acts, extension_release_read reads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "act": {
+            "type": "string",
+            "enum": [
+              "extension_submit",
+              "extension_release_promote",
+              "extension_workspace_configure",
+              "extension_shares_manage",
+              "extension_builds_act"
+            ],
+            "description": "The tool that runs the act once approved."
+          },
+          "args": {
+            "type": "object",
+            "description": "That tool's arguments for the act, without approvalId."
+          }
+        },
+        "required": [
+          "act",
+          "args"
+        ]
+      }
+    },
+    {
+      "name": "extension_release_read",
+      "description": "Read where a project stands on extension.dev: channels, builds, store submissions and reviews, history, rollout and listings. Answers the sections include names. Read-only; extension_release_promote moves a channel, extension_submit acts on stores, extension_approvals_request asks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "releases",
+                "stores",
+                "history",
+                "runs",
+                "rollout",
+                "cut",
+                "listing"
+              ]
+            },
+            "description": "releases: channels, builds; stores: submissions, reviews; history, runs: owner only; rollout: Chrome; cut: would a release PR build; listing: listings, gaps.",
+            "default": [
+              "releases",
+              "stores"
+            ]
+          },
+          "since": {
+            "type": "string",
+            "description": "runs: earliest ISO date, within 30 days."
+          },
+          "refresh": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chrome",
+                "edge",
+                "firefox",
+                "safari"
+              ]
+            },
+            "description": "stores: re-read these stores now (once per two minutes)."
+          },
+          "waitSeconds": {
+            "type": "number",
+            "description": "refresh: seconds to wait for the check, 0 to 600 (omitted: 0); the hosted server waits at most 45 and says so in warnings."
+          },
+          "submissionId": {
+            "type": "string",
+            "description": "stores: one submission by id or 8-character prefix."
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "chrome",
+              "firefox",
+              "edge",
+              "safari"
+            ],
+            "description": "Only this store."
+          },
+          "releaseId": {
+            "type": "string",
+            "description": "One release, e.g. chrome-stable."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "Workspace slug."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project slug."
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "Project root; picks its project."
+          },
+          "api": {
+            "type": "string",
+            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "extension_submission_read",
+      "description": "Read a project's store state: preflight answers what each store needs, status the submissions, dry-run a rehearsed submit. extension_approvals_request asks approvals; extension_submit runs them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preflight",
+              "status",
+              "dry-run"
+            ],
+            "description": "preflight: what each store still needs; status: each store's word on the submissions; dry-run: buildSha's store send rehearsed.",
+            "default": "preflight"
+          },
+          "project": {
+            "type": "string",
+            "description": "'<workspace>/<project>' login to use when several are stored."
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chrome",
+                "firefox",
+                "edge",
+                "safari"
+              ]
+            },
+            "description": "The stores to read."
+          },
+          "buildSha": {
+            "type": "string",
+            "description": "Commit sha of a completed platform build (extension_builds_read)."
+          },
+          "version": {
+            "type": "string",
+            "description": "Label; default the built manifest's version."
+          },
+          "detail": {
+            "type": [
+              "boolean",
+              "array"
+            ],
+            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+          },
+          "api": {
+            "type": "string",
+            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "extension_submit",
+      "description": "Submit an extension.dev build to the Chrome, Firefox, Edge and Safari stores. A call without approvalId, or extension_approvals_request, asks an owner to approve that exact act; the call carrying it runs it, every time; extension_submission_read answers preflight and dry runs, extension_release_read reviews, extension_release_promote channels. Uploads land least public (Chrome and Edge drafts, Firefox unlisted, Safari TestFlight) unless a saved store mode says otherwise.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "submit",
+              "sync-listing",
+              "cancel",
+              "rollout",
+              "release",
+              "publish",
+              "review",
+              "configure-store",
+              "connect",
+              "first-submission",
+              "mint-signing"
+            ],
+            "description": "An act with no approvalId runs nothing and asks the owner's approval, answering its link; submit with dryRun true rehearses; extension_submission_read answers 'preflight', 'status'. submit: buildSha to the stores. sync-listing: listing from STORE.md. publish (alias review): draft to review. release (Safari): approved version on sale. cancel: withdraw from review. rollout: raise Chrome's staged rollout. configure-store: storeSettings. connect: page where the person gives the platform the key. first-submission: a first Chrome, Edge, Firefox or App Store (Safari) listing. mint-signing (Safari): register the bundle id, mint certificates and profiles.",
+            "default": "submit"
+          },
+          "project": {
+            "type": "string",
+            "description": "'<workspace>/<project>' login to use when several are stored."
+          },
+          "workspace": {
+            "type": "string",
+            "description": "connect: a workspace, for its shared account."
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chrome",
+                "firefox",
+                "edge",
+                "safari"
+              ]
+            },
+            "description": "Stores; submit, publish and sync-listing take several under one approval."
+          },
+          "buildSha": {
+            "type": "string",
+            "description": "Commit sha of a completed platform build (extension_builds_read)."
+          },
+          "version": {
+            "type": "string",
+            "description": "Label; default the built manifest's version."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Omitted: submit dry runs, other actions run. true sends nothing: sync-listing answers what it would write, other acts run nothing. false submits once approved and stops at the draft under the default modes."
+          },
+          "projectPath": {
+            "type": "string",
+            "description": "Project root, for sync-listing; nothing local is uploaded."
+          },
+          "approvalId": {
+            "type": "string",
+            "description": "Once approved, with the same arguments; a real submission needs a workspace owner's approval every time."
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "sync-listing: PNG screenshots in projectPath."
+          },
+          "useBuild": {
+            "type": "string",
+            "description": "sync-listing: a completed build's sha for icons."
+          },
+          "detail": {
+            "type": [
+              "boolean",
+              "array"
+            ],
+            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+          },
+          "api": {
+            "type": "string",
+            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+          },
+          "store": {
+            "type": "string",
+            "enum": [
+              "chrome",
+              "firefox",
+              "edge",
+              "safari"
+            ],
+            "description": "cancel, rollout (default chrome), release (safari), configure-store (required)."
+          },
+          "storeSettings": {
+            "type": "object",
+            "description": "configure-store: only what changes; a publishing mode asks approval; no credentials; Safari release mode is STORE.md's `- Release:` line."
+          },
+          "submissionId": {
+            "type": "string",
+            "description": "cancel, publish, release: the submission; default newest."
+          },
+          "buildNumber": {
+            "type": "integer",
+            "description": "Safari publish or release: TestFlight build number (default newest)."
+          },
+          "deployPercentage": {
+            "type": "number",
+            "description": "rollout: new share of users, 1 to 100, above the current one."
+          },
+          "connectSession": {
+            "type": "string",
+            "description": "connect: value.connectSession to wait on."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "connect: true replaces a working key; only if asked. first-submission: true refills a stopped or finished Chrome fill."
+          },
+          "waitSeconds": {
+            "type": "number",
+            "description": "Seconds to wait for the result (with approvalId, the approval), 0 to 600 (omitted: 180, no wait for the approval; status, connect, first-submission: 0; a guided connect: 180); the hosted server waits at most 45 and says so in warnings."
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

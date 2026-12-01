@@ -8,7 +8,7 @@ expected_outcome: >-
   the manifest gains the tabs permission, the onMessage listener returns
   true only when it answers asynchronously, and the explanation cites the
   service worker's idle termination.
-tags: [debug, service-worker]
+tags: [debug, service-worker, control]
 plugins: ["../../plugin"]
 max_turns: 20
 timeout_seconds: 600
