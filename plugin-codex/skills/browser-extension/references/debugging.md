@@ -306,6 +306,13 @@ The `extras` group is listed only when `extras` is in `--features`, as in
 `E_TOOL_DISABLED`, name that value for the person to set in the server's
 config.
 
+When no `extension_*` tool is listed at all, the server is not connected:
+`npx -y @extension.dev/mcp` starts it under the server name `extension-dev`.
+A client that cannot run a local process connects the hosted server at
+`https://mcp.extension.dev/mcp` under the same name; it serves the account
+tools (workspace, projects, builds, releases), not the local ones. A client
+holds one of the two, never both.
+
 Run it first whenever a storage, reload, eval, open, element or network
 tool errors unexpectedly (a missing `extension_network_stub` is not a
 session fault: the tool is listed only when `extras` is in `--features`). Three readings that

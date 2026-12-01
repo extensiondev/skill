@@ -19,6 +19,11 @@ const skillFiles = [
 
 const skillMd = readFileSync(join(skillDir, "SKILL.md"), "utf8");
 const readmeMd = readFileSync(join(root, "README.md"), "utf8");
+const pluginReadmeMd = readFileSync(join(root, "plugin", "README.md"), "utf8");
+const skillOwnText = skillFiles
+  .filter((f) => f !== join(root, "README.md"))
+  .map((f) => readFileSync(f, "utf8"))
+  .join("\n");
 const allSkillText = skillFiles
   .map((f) => `\n<<<${f}>>>\n${readFileSync(f, "utf8")}`)
   .join("\n");
@@ -146,12 +151,16 @@ const NON_TOOL_IDENTIFIERS = {
     "the manifest key under content_security_policy, named by the WebAssembly rule",
 };
 
-function namedInSkill() {
+function toolNamesIn(text) {
   return new Set(
-    [...allSkillText.matchAll(/\bextension_[a-z_]+\b/g)]
+    [...text.matchAll(/\bextension_[a-z_]+\b/g)]
       .map((m) => m[0])
       .filter((name) => !NON_TOOL_IDENTIFIERS[name]),
   );
+}
+
+function namedInSkill() {
+  return toolNamesIn(allSkillText);
 }
 
 /* @invariant
@@ -185,6 +194,26 @@ test(
         live.has(name),
         `the skill names ${name}, which the MCP does not register. If it is not a tool name, add it to NON_TOOL_IDENTIFIERS with the reason.`,
       );
+    }
+    for (const name of toolNamesIn(pluginReadmeMd)) {
+      assert.ok(live.has(name), `plugin/README.md names ${name}, which the MCP does not register`);
+    }
+  },
+);
+
+test(
+  "the Node.js floor the skill states is the one the MCP server declares",
+  { skip: !mcpAvailable },
+  () => {
+    const { engines } = JSON.parse(readFileSync(join(mcpRepo, "package.json"), "utf8"));
+    const floor = /^>=(\d+\.\d+)$/.exec(engines?.node ?? "")?.[1];
+
+    assert.ok(floor, `the MCP's engines.node is "${engines?.node}", not a plain >=major.minor floor`);
+    for (const [place, text] of [["SKILL.md", skillMd], ["plugin/README.md", pluginReadmeMd]]) {
+      const stated = [...text.matchAll(/Node\.js (\d+\.\d+) or later/g)].map((m) => m[1]);
+
+      assert.ok(stated.length > 0, `${place} states no Node.js floor`);
+      assert.deepEqual([...new Set(stated)], [floor], `${place} states another Node.js floor than the MCP's ${floor}`);
     }
   },
 );
@@ -341,7 +370,9 @@ test(
  * not, which is how the `--source` family, removed from the CLI on
  * 2026-07-01, stayed in SKILL.md, debugging.md, README.md and the evals for
  * three months with every run green. A flag that belongs to another program
- * is written off here with that program's name. */
+ * is written off here with that program's name. The README is a page about
+ * several programs and is held to its own rule below, which reads no
+ * checkout, so an edit there goes red on a laptop the way it does in CI. */
 const FLAGS_OF_OTHER_TOOLS = {
   "--features":
     "npx @extension.dev/mcp --features=local,platform, the MCP server's own flag (SKILL.md)",
@@ -356,12 +387,10 @@ const FLAGS_OF_OTHER_TOOLS = {
   "--load-extension":
     "Chromium's own launch flag, named as the way never to load src/ (SKILL.md, cross-browser.md)",
   "--check": "node --check, named as a check that compiles nothing (project-structure.md)",
-  "--ablation": "claude plugin eval --ablation, Claude Code's own flag (README.md)",
-  "--allow-tools": "claude plugin eval --allow-tools, Claude Code's own flag (README.md)",
-  "--case": "claude plugin eval --case, Claude Code's own flag (README.md)",
-  "--max-cost-usd": "claude plugin eval --max-cost-usd, Claude Code's own flag (README.md)",
-  "--no-publish": "claude plugin eval --no-publish, Claude Code's own flag (README.md)",
-  "--scaffold": "claude plugin eval --scaffold, Claude Code's own flag (README.md)",
+};
+
+const README_FLAGS_BY_PROGRAM = {
+  "claude plugin eval": ["--ablation", "--allow-tools", "--case", "--max-cost-usd", "--no-publish", "--scaffold"],
 };
 
 function cliFlags() {
@@ -380,9 +409,9 @@ function cliFlags() {
   return new Set(names);
 }
 
-function flagsTaught() {
+function flagsIn(text) {
   return [...new Set(
-    [...allSkillText.matchAll(/(?<![\w-])(--[a-z][a-z-]*)/g)].map((m) => m[1]),
+    [...text.matchAll(/(?<![\w-])(--[a-z][a-z-]*)/g)].map((m) => m[1]),
   )].sort();
 }
 
@@ -391,7 +420,7 @@ test(
   { skip: !cliAvailable },
   () => {
     const registered = cliFlags();
-    const taught = flagsTaught();
+    const taught = flagsIn(skillOwnText);
     assert.ok(taught.length > 0, "the skill teaches no --flag; the scan is broken");
     const unknown = taught.filter(
       (flag) => !registered.has(flag) && !FLAGS_OF_OTHER_TOOLS[flag],
@@ -403,6 +432,27 @@ test(
     );
   },
 );
+
+test("every --flag the README names is one the skill teaches or another named program's", () => {
+  const taught = new Set(flagsIn(skillOwnText));
+  const named = flagsIn(readmeMd);
+
+  for (const [program, flags] of Object.entries(README_FLAGS_BY_PROGRAM)) {
+    assert.ok(readmeMd.includes(program), `README_FLAGS_BY_PROGRAM lists ${program}, which the README no longer names`);
+    for (const flag of flags) {
+      assert.ok(named.includes(flag), `README_FLAGS_BY_PROGRAM lists ${flag} of ${program}, which the README no longer names`);
+    }
+  }
+
+  const ofOthers = new Set(Object.values(README_FLAGS_BY_PROGRAM).flat());
+  const unknown = named.filter((flag) => !taught.has(flag) && !ofOthers.has(flag));
+
+  assert.deepEqual(
+    unknown,
+    [],
+    `the README names these flags, the skill teaches none of them and no other program is on record for them: ${unknown.join(", ")}. Fix the text, or add each to README_FLAGS_BY_PROGRAM under the program it belongs to.`,
+  );
+});
 
 /* @invariant
  * C11: extensiondev-config, extensiondev-deploy, extensiondev-executables,

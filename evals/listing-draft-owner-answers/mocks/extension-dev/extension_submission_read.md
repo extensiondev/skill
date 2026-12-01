@@ -127,6 +127,7 @@
           {
             "store": "chrome",
             "folder": "store/screenshots/chrome",
+            "source": "none",
             "takes": "1 to 5 at 1280x800 or 640x400 px, no alpha",
             "shots": [],
             "ready": false,

@@ -14,12 +14,12 @@ source framework they are built with.
 
 ## Before you start
 
-- Node.js 20.18 or later, so `npx` can start the server. Nothing else to
+- Node.js 22.12 or later, so `npx` can start the server. Nothing else to
   install and no account: the server runs on your machine.
 - A browser to run the extension in. Chrome, Edge, Chromium, Firefox or
   another Chromium or Gecko browser already on the machine works, or the
-  agent can install a managed one with `extension_browsers`. Running the
-  extension in Safari needs macOS.
+  agent can install a managed one with `extension_browsers_install` (in the
+  `extras` group, below). Running the extension in Safari needs macOS.
 
 ## Install
 
@@ -70,7 +70,11 @@ reload the window.
 Without a plugin host, the two halves install on their own:
 `npx skills add extensiondev/skill` for the skill, and
 `claude mcp add extension-dev -- npx -y @extension.dev/mcp` (or the same
-command in your client) for the server.
+command in your client) for the server. A client that cannot run a local
+process connects the hosted server at `https://mcp.extension.dev/mcp` under
+the same server name, `extension-dev`; it serves the account tools
+(workspace, projects, builds and releases), not the local ones. Install one
+or the other in a given client, not both.
 
 ## How to use
 
@@ -90,14 +94,20 @@ The server starts with its local tools, which need no account:
 
 - Create and build: `extension_templates_read`, `extension_create`,
   `extension_feature_plan`, `extension_build`, `extension_docs_search`.
-- Run: `extension_dev`, `extension_start`, `extension_wait`,
-  `extension_stop`, `extension_browsers`.
+- Run: `extension_dev`, `extension_start`, `extension_stop`,
+  `extension_preview_web`.
 - See: `extension_logs_read`, `extension_inspect`, `extension_dom_snapshot`,
-  `extension_screenshot`, `extension_installed_read`,
-  `extension_manifest_validate`, `extension_analyze`, `extension_doctor`.
-- Test and act: `extension_assert`, `extension_element`,
-  `extension_open`, `extension_reload`, `extension_storage`,
-  `extension_eval`.
+  `extension_screenshot`, `extension_manifest_validate`,
+  `extension_doctor`.
+- Test and act: `extension_assert`, `extension_element_read`,
+  `extension_element_act`, `extension_open`, `extension_eval`.
+
+The `extras` group is listed only when `extras` is in `--features`, as in
+`--features=local,extras`: `extension_wait`, `extension_reload`,
+`extension_storage_read`, `extension_storage_write`,
+`extension_network_read`, `extension_network_stub`,
+`extension_installed_read`, `extension_analyze`, `extension_browsers_read`,
+`extension_browsers_install` and `extension_theme_verify`.
 
 Publishing, store submission and releases are platform tools on
 extension.dev. They stay off until the server starts with

@@ -437,7 +437,9 @@ no loop.
   Under the least public defaults on all four stores it reads 3.
 - `oneApproval`: true when the whole release is one approval, one line per
   store.
-- `foldCall`: present when a store has a fold; the call that saves one.
+- `foldCall`: present when a store has a fold; the approval request that
+  would save one (`extension_approvals_request` for `extension_submit`
+  `configure-store`).
 - `watch`: `extension_release_read` with `include: ["stores"]` after the
   approval; report each store live on its own read word, never an inferred
   one.
@@ -450,10 +452,10 @@ the owner has saved the folds, the next preflight reads `oneApproval: true`.
 
 ### A new project's first submission
 
-1. Run `extension_submission_read` `preflight` with `browsers` and
-   `projectPath`.
-2. Save `listingDraft.storeMd` at the project root when it is given, or add
-   the `fromCode` lines to the existing file.
+1. Run `extension_submission_read` `preflight` with `browsers`.
+2. When `value.readiness.listingDraft` is in the answer, save its `storeMd`
+   at the project root when it is given, or add the `fromCode` lines to the
+   existing file. Without a draft, write `STORE.md` from store-md.md.
 3. Write every `agentWrites` line from its `facts`, inside its `limit`, under
    its `section`.
 4. Show the owner every `ownerAnswers` row with its `asks` and `codeFacts`,

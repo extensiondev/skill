@@ -1,9 +1,5 @@
 name: Evals
 
-# Runs the plugin eval suite in evals/ against plugin/ with `claude plugin
-# eval`. Every run is billed model usage on the key in ANTHROPIC_API_KEY, so
-# this workflow starts only when a maintainer starts it by hand.
-
 on:
   workflow_dispatch:
     inputs:
@@ -60,7 +56,7 @@ jobs:
           node-version: 24
 
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g @anthropic-ai/claude-code@2.1.333
 
       - name: Run the eval suite
         env:

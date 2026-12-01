@@ -462,6 +462,59 @@ test("every eval case has a prompt and a grader, and mocks the plugin's own serv
   }
 });
 
+function graderFields(file) {
+  const front = readFileSync(file, "utf8").match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+
+  return Object.fromEntries(
+    front
+      .split("\n")
+      .map((line) => line.match(/^(\w+):\s*(.*)$/))
+      .filter(Boolean)
+      .map((match) => [match[1], match[2].replace(/^'(.*)'$/, "$1")]),
+  );
+}
+
+/* @invariant
+ * A tool_used grader counts calls of one tool by name. A file changes
+ * through Write or through Edit, so a "never wrote X" grader on Write alone
+ * passes whatever an Edit leaves behind; and the arm without the plugin has
+ * no plugin tool to call, so a grader that asks for such a call fails there
+ * every time and reads as the plugin's gain. */
+test("a tool_used grader can fail for the reason it names", () => {
+  for (const dir of evalCaseDirs(join(root, "evals"))) {
+    const gradersDir = join(dir, "graders");
+    const graders = Object.fromEntries(
+      readdirSync(gradersDir)
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => [name.slice(0, -3), graderFields(join(gradersDir, name))])
+        .filter(([, fields]) => fields.type === "tool_used"),
+    );
+
+    for (const [name, fields] of Object.entries(graders)) {
+      const where = join(gradersDir, `${name}.md`);
+      const forbids = fields.max === "0";
+
+      if (fields.tool.startsWith("mcp__") && !forbids) {
+        assert.equal(fields.arm, "with-only", `${where} asks for a plugin tool call and is scored in the arm that has no such tool`);
+      }
+
+      if (!forbids) continue;
+
+      assert.equal(fields.min, "0", `${where} forbids a call and leaves min at its default of 1`);
+      assert.equal(fields.arm, "both", `${where} forbids a call and does not say arm: both`);
+
+      if (fields.tool !== "Write") continue;
+
+      const twin = graders[`${name}-in-edits`];
+
+      assert.ok(twin, `${where} forbids text in a Write and no ${name}-in-edits grader reads what an Edit writes`);
+      assert.equal(twin.tool, "Edit", `${name}-in-edits does not grade the Edit tool`);
+      assert.equal(twin.max, "0", `${name}-in-edits does not forbid the text`);
+      assert.ok(twin.input_match.startsWith('"new_string"'), `${name}-in-edits does not read the text an Edit writes`);
+    }
+  }
+});
+
 const PRELOAD = "test/setup/network-guard.preload.mjs";
 const LIVE_LANES = ["node --test test/templates-sync.test.mjs test/mcp-sync.test.mjs"];
 

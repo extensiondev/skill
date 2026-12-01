@@ -251,19 +251,30 @@ tell the person the submission is on its way.
 
 ## The listing draft
 
-`extension_submission_read` `preflight` with `projectPath` set to the project
-root also answers `value.readiness.listingDraft`, read from the code on this
-machine. Without `projectPath` there is no draft. It writes nothing; it hands
-the agent the file to save, the lines to write and the rows to put to the
-owner:
+`extension_submission_read` `preflight` (inputs `browsers`, `project`,
+`detail`; the tool takes no path) also answers
+`value.readiness.listingDraft` when the server read the project's code on
+this machine. An answer without it means the server read no project folder:
+write `STORE.md` from the shape above and the manifest, and put every
+data-use and privacy row to the owner yourself. The draft writes nothing;
+it hands the agent the file to save, the lines to write and the rows to put
+to the owner:
+
+- `file`: `STORE.md`, the file the draft is for.
 
 - `exists`: whether the project already has a `STORE.md`.
-- `storeMd`: present only when the project has no `STORE.md`. A file to save
-  as it is at the project root, holding the manifest's own name and summary
-  (`_locales` messages resolved) under `## Listing` and nothing else.
+- `storeMd`: present only when the project has no `STORE.md` and a line was
+  read for it. A file to save as it is at the project root, holding the
+  manifest's own name and summary (`_locales` messages resolved) under
+  `## Listing`, and the `prefilledFrom` lines when there are any.
 - `fromCode`: the lines read from the manifest, each with `line`, `section`,
   `stores`, `value` and `from` (the file and key it came from). When
   `STORE.md` exists, add these lines under `## Listing` yourself.
+- `prefilledFrom`: present only when the project holds a
+  `CHROMEWEBSTORE.md`. The owner's own lines read from it: `file`, `fields`,
+  `lines` (the same shape as `fromCode`, each under the `section` it names),
+  `stillEmpty` (the Chrome fields no line fills yet), `notMapped` (what was
+  not taken from it, its privacy answers among them) and a `say` line.
 - `agentWrites`: the fields the agent writes itself: `- Description:`,
   an App Store name only when the manifest name is over 30 characters, the
   subtitle, `- Search terms:`, the single purpose, the permission
@@ -314,8 +325,10 @@ longer listed.
 
 `listingDraft.gallery` judges each store's screenshot folder before the
 person looks. Per store it answers `store`, `folder`
-(`store/screenshots/<store>`), `takes` (the count and sizes the store
-accepts), `shots` and `ready`, with a `say` line:
+(`store/screenshots/<store>`), `source` (`folder`, `store-md` when the
+files come from the `- Screenshots` line in `STORE.md`, or `none`), `takes`
+(the count and sizes the store accepts), `shots` and `ready`, with a `say`
+line:
 
 - Every PNG in the folder is measured from its own header: `shots[]` holds
   `file`, `size`, `clears` and, when it does not clear, `reason` (a size the

@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+- The `compatibility` line and the plugin README state Node.js 22.12, the
+  floor `@extension.dev/mcp` and the `extension` CLI declare, in place of
+  20.18. `mcp-sync` reads the floor from the server's `engines`.
+- The skill no longer tells the agent to pass `projectPath` to
+  `extension_submission_read`, which lists no such input. It says what the
+  `preflight` answers when the listing draft is absent, and the listing
+  draft and release loop text follow the server's answer: `file`,
+  `prefilledFrom`, the gallery's `source`, and `foldCall` as an approval
+  request. The eval mocks carry the same `foldCall` and `source`.
+- `debugging.md`, the README and the plugin README say that a client which
+  cannot run a local process connects the hosted server at
+  `https://mcp.extension.dev/mcp` under the same server name,
+  `extension-dev`, and that a client holds one of the two, not both.
+- The plugin README lists the tools the server registers: the `extras`
+  group apart from the local one, and `extension_element_read`,
+  `extension_element_act`, `extension_storage_read`,
+  `extension_storage_write`, `extension_browsers_read` and
+  `extension_browsers_install` by their own names. `mcp-sync` reads the
+  names in that file too.
+- Eval graders that forbid text in a written file read what an Edit writes
+  as well as a Write (`no-local-storage`,
+  `open-trigger-outside-the-click-handler`, `wrappers-unwrapped`), the
+  entrypoints migration checks that the manifest left the old folder, and
+  the grader that asks for an MCP tool call is scored only in the arm that
+  has the plugin. A test holds both shapes.
+- The `Evals` workflow installs Claude Code at an exact version.
+- The README no longer quotes a benchmark score.
+- `mcp-sync` holds the README's flags without an Extension.js checkout:
+  each is one the skill teaches or one on record under another program's
+  name, so the check answers the same on a laptop and in CI.
 - The evals in `evals/` are a `claude plugin eval` suite for the plugin in
   `plugin/`: nine case folders, each with a `prompt.md` and one grader per
   file, in place of `evals/evals.json`. Most graders are computed from the

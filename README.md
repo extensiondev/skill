@@ -41,9 +41,8 @@ that does not exist. It shines when the MCP server is connected, because the
 skill tells the agent to verify against the live browser instead of guessing,
 and the MCP tools make that a one-call operation.
 
-In the shipped benchmark, a skill-equipped agent passed **15/15** graded
-assertions; the no-skill baseline passed 10/15. Details and reproduction in
-[Why a skill on top of an MCP server](#why-a-skill-on-top-of-an-mcp-server).
+The repository ships an eval suite that runs each case with the skill and
+again without it; see [Evals](#evals) for its layout and how to run it.
 
 ## Agents
 
@@ -182,8 +181,11 @@ For any browser-extension work, read .agents/skills/browser-extension/SKILL.md b
 claude mcp add extension-dev -- npx -y @extension.dev/mcp
 ```
 
-A client that connects to a remote server can use the hosted one at
-`https://mcp.extension.dev/mcp` instead, signed in over OAuth.
+A client that cannot run a local process connects the hosted server at
+`https://mcp.extension.dev/mcp` under the same server name, `extension-dev`,
+signed in over OAuth. It serves the account tools (workspace, projects,
+builds and releases), not the local ones. Install one or the other in a
+given client, not both.
 
 ## Your first prompt
 
@@ -270,7 +272,8 @@ loads and checks every case, starts no run and exits 2, which is the way to
 check the suite's files without spending anything.
 
 The `Evals` workflow (`.github/workflows/evals.yml`) runs the same command
-with a pinned model, a pass threshold and a cost ceiling. It starts only
+with a pinned Claude Code version and model, a pass threshold and a cost
+ceiling. It starts only
 when a maintainer starts it by hand and reads its key from the
 `ANTHROPIC_API_KEY` repository secret.
 
@@ -303,7 +306,9 @@ npx skills-ref validate skills/browser-extension
   the CLI command and flag parity against the sibling MCP package and an
   engine checkout (`EXTENSION_DEV_MCP_REPO` and `EXTENSION_JS_REPO`,
   or sibling directories), skips those cells off CI when a source is
-  missing, and never skips the check that no file names a private package.
+  missing, and never skips the check that no file names a private package
+  or the check on this README's own flags, which reads no checkout.
+  It holds the Node.js floor the skill states to the server's `engines`.
   It also holds the MCP server pin: every plugin file starts the server at
   the version in `scripts/plugin.source.json`, and the live step fails when
   that version is not on npm or when the MCP checkout carries a newer
