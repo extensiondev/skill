@@ -91,7 +91,10 @@
   "server": {
     "name": "extension-dev",
     "package": "@extension.dev/mcp",
-    "version": "11.3.0"
+    "version": "12.0.0",
+    "env": {
+      "EXTENSION_DEV_NO_SKILL": "1"
+    }
   },
   "config": {
     "features": {

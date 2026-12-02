@@ -43,6 +43,7 @@ function launcher(source) {
   return {
     command: "npx",
     args: ["-y", `${source.server.package}@${source.server.version}`],
+    ...(source.server.env ? { env: source.server.env } : {}),
   };
 }
 
@@ -109,6 +110,7 @@ export function renderPlugin(source) {
         [source.server.name]: {
           ...stdio,
           env: {
+            ...stdio.env,
             [features.env]: "${user_config.features}",
             [token.env]: "${user_config.access_token}",
           },

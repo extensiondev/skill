@@ -327,6 +327,28 @@ test("the plugin pins the server launcher to an exact version", () => {
 });
 
 /* @invariant
+ * Cezar ruled on 2026-11-30 that the server serves the skill and the plugin,
+ * which carries the skill as a file, starts the server with skill serving
+ * off, so nobody gets the skill twice. */
+test("every plugin launcher starts the server with skill serving off", () => {
+  const launchers = {
+    "plugin/.mcp.json": (j) => j.mcpServers,
+    "plugin/mcp.json": (j) => j.mcpServers,
+    "plugin/mcp_config.json": (j) => j.mcpServers,
+    "plugin/.claude-plugin/plugin.json": (j) => j.mcpServers,
+    "plugin/.cursor-plugin/plugin.json": (j) => j.mcpServers,
+    "gemini-extension.json": (j) => j.mcpServers,
+  };
+  for (const [path, pick] of Object.entries(launchers)) {
+    const servers = Object.values(pick(JSON.parse(readFileSync(join(root, path), "utf8"))));
+    assert.ok(servers.length > 0, `${path} declares no server`);
+    for (const server of servers) {
+      assert.equal(server.env?.EXTENSION_DEV_NO_SKILL, "1", `${path} starts the server without EXTENSION_DEV_NO_SKILL=1`);
+    }
+  }
+});
+
+/* @invariant
  * Cezar ruled on 2026-11-24 (ledger 1127) that the OpenAI and Codex plugin
  * connects to the hosted server over OAuth and every other client keeps the
  * local npx launcher. Codex reads the root mcp.json of the plugin it loads,
@@ -355,6 +377,7 @@ test("the Codex bundle names only the hosted server and the shared mcp.json stay
         type: "stdio",
         command: "npx",
         args: ["-y", `${source.server.package}@${source.server.version}`],
+        env: { EXTENSION_DEV_NO_SKILL: "1" },
       },
     },
   });

@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
+- The plugin starts the MCP server at `@extension.dev/mcp@12.0.0`, which
+  lists every tool name this skill teaches. `npm run plugin:pin -- 12.0.0`
+  moved the pin and regenerated every plugin file.
+- Every launcher the plugin writes starts the server with
+  `EXTENSION_DEV_NO_SKILL=1`. The plugin carries the browser-extension skill
+  as a file, and the server serves the same skill to clients that load
+  skills from a server, so the variable keeps a client from listing it
+  twice. The Codex bundle connects to the hosted server, which serves no
+  skill, and sets no variable. `env` under `server` in
+  `scripts/plugin.source.json` holds it.
 - Eval suite: the preflight mock of the four-store release case carries
   the release loop's current `say` line, which names each store's fold by
   its value (Chrome `public`, Edge `review`, Safari `review` and the

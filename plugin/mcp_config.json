@@ -4,8 +4,11 @@
       "command": "npx",
       "args": [
         "-y",
-        "@extension.dev/mcp@11.3.0"
+        "@extension.dev/mcp@12.0.0"
       ],
+      "env": {
+        "EXTENSION_DEV_NO_SKILL": "1"
+      },
       "timeoutSeconds": 1260
     }
   }
