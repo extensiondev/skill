@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+
+- The plugin starts the MCP server at `@extension.dev/mcp@12.1.0`.
+
 ## 2.0.1
 
 - Every hand-written run line of the MCP package carries `@latest`:
