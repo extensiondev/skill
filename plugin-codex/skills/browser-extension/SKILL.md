@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs extension.dev MCP connected, or Node.js 22.12 or later with npx, and network access.
 metadata:
   author: Cezar Augusto
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # Cross-Browser Extension Development
