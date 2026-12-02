@@ -25,8 +25,9 @@
   does read a `CHROMEWEBSTORE.md` once, as `prefilledFrom`.
 - `publishing.md` teaches `extension_project_create` `newWorkspace: true`
   (with an optional `workspaceName`), one approval for a new workspace and
-  its first project and the way on at the project limit, and the
-  `package-json-missing` refusal of a folder with no `package.json`.
+  its first project and the way on at the project limit, and that a
+  folder with no `package.json` is uploaded as it is, since the platform
+  adds one before it builds.
   `store-md.md` says a theme's screenshot comes from themes.extension.dev
   or a 1280x800 PNG in `store/screenshots/chrome/`.
 

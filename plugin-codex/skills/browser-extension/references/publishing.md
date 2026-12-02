@@ -259,9 +259,9 @@ URL a signed-in GitHub user approves, then a second call with the returned
 `extension_project_create` with `newWorkspace: true` (and an optional
 `workspaceName`): one approval creates the workspace, owned by the
 approver, and its first project, which is also the way on when the account
-is at its project limit. A `projectPath` folder with no `package.json` is
-refused with `package-json-missing` before anything is uploaded: write the
-`value.packageJson` it answers, tell the person, and call again.
+is at its project limit. A `projectPath` folder with no `package.json`,
+such as a theme that holds only `manifest.json`, is uploaded as it is: the
+platform adds a `package.json` before it builds, so do not write one.
 
 Several projects in one workspace cost one approval, not two each. Both
 tools take `projects` in place of `project`:
