@@ -62,7 +62,7 @@ extensions needed in practice, in the order the problems appear.
 
 ## 5. Install next to an older toolchain
 
-- `npm i -D extension` can refuse with `ERESOLVE` beside `css-loader@6`,
+- `npm i -D extension@latest` can refuse with `ERESOLVE` beside `css-loader@6`,
   which pins `@rspack/core` 0.x or 1.x while the engine brings rspack 2.
   Upgrade `css-loader` to 7, or install with `legacy-peer-deps=true` in
   `.npmrc` for that one step.

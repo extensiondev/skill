@@ -632,6 +632,7 @@ function pinnedServerVersions() {
     const full = join(root, path);
     if (!existsSync(full)) continue;
     for (const match of readFileSync(full, "utf8").matchAll(pattern)) {
+      if (match[1] === "latest" && /(^|\/)skills\//.test(path)) continue;
       found.push({ path, version: match[1] });
     }
   }

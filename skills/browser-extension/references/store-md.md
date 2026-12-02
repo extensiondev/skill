@@ -17,7 +17,7 @@ strike on the owner's account. So never write Firefox's
 because the build warns that Firefox Add-ons requires it), an answer under
 `## Privacy and data use`, or a PRIVACY.md. Say what is missing, quote the
 code facts (permissions, network call sites, storage use) and ask. The
-rows are listed under The listing draft, below.
+rows are listed under The STORE.md draft, below.
 
 ## When to create it
 
@@ -50,7 +50,7 @@ write (the rule above).
 Before writing a first `STORE.md`, call `extension_submission_read` with
 `action: "preflight"` when the tool is in the session. Called from the
 project's own directory, or with `projectPath`, it answers
-`value.readiness.listingDraft` (The listing draft, below): save the draft's `storeMd` as it is, write each
+`value.readiness.listingDraft` (The STORE.md draft, below): save the draft's `storeMd` as it is, write each
 `agentWrites` line, and show the owner every `ownerAnswers` row. Write the
 file by hand, from the Structure below and the manifest, only when the tool
 is absent or its answer carries no draft.
@@ -280,12 +280,20 @@ everything else the owner brings. `extension_submission_read` `preflight`
 answers the list per store, free and without writing anything:
 
 - `value.stores.<store>.requirements`: the store's own rows, each with
-  `status` have, missing or unknown, the store's size, count or character
-  limit in `format`, its documentation link in `docs`, and the STORE.md
-  line, file, store setting or dashboard tab that satisfies it.
+  `status` have, missing or unknown, its documentation link in `docs`, and
+  in `how` what satisfies it: a STORE.md line, a file, a store setting, a
+  dashboard tab, or the extension.dev listing record, which a `how` names
+  as "the listing draft on the project's <Store> store page in console".
+  Most listing rows read that record, not STORE.md: the line counts only
+  once the `sync-listing` call the `how` names has copied it there.
+  Compact by default: rows on file are counted in `onFile`, a missing row
+  comes without `format` (the store's size, count or character limit) and
+  an unknown row by its id and status. `detail: true`, or `detail` naming
+  stores or row ids, answers those rows in full, `format` included.
 - `value.stores.<store>.bringList`: the same rows with `supply` "from your
   build" or "you supply", `clearedBy` naming the exact door that clears the
-  row, `decideOnce` on the rows a store never lets you change, and
+  row (on a row that reads the listing record, the platform's `how` word
+  for word), `decideOnce` on the rows a store never lets you change, and
   `neverPrefilled` on every privacy or data answer; `say` is the paragraph
   to read to the person.
 - `value.stores.<store>.readyForReview`: true only when no required row is
@@ -330,15 +338,18 @@ PNG satisfies every store's screenshot row at once:
    `value.files[]` with `clears` per file and a `reason` when a file does
    not clear the row.
 2. `extension_submit` `sync-listing` with `screenshots: [<paths>]` writes
-   the files to the store's listing record on extension.dev beside the
-   STORE.md text, behind the same owner approval as the text; the answer's
+   the files to the store's extension.dev listing record beside the
+   STORE.md text, under the owner's own token with no approval (only a
+   value the platform derives asks a workspace owner); the answer's
    `value.stores.<store>.images` names the rows the images clear and the
    image rows that remain, read back from the platform.
 
 The Safari push uploads the record's screenshots to App Store Connect;
 Chrome's go into `pasteInDashboard` (Google's API takes no listing); the AMO
 Developer Hub and Partner Center take them on their own sites. The console's "Add screenshots"
-verb writes the same record.
+verb writes the same record. A theme has no page to capture: its 1280x800
+screenshot comes from themes.extension.dev, or is a 1280x800 PNG with no
+transparency in `store/screenshots/chrome/`, which `sync-listing` picks up.
 
 ### Send to review refused
 
@@ -350,12 +361,14 @@ any approval is minted or spent, the store tool answers
 sent to review, no approval was spent and no submission was recorded. Never
 tell the person the submission is on its way.
 
-## The listing draft
+## The STORE.md draft
 
 `extension_submission_read` `preflight` (inputs `action`, `browsers`,
 `project`, `projectPath`, `detail`) also answers
-`value.readiness.listingDraft` when the server read the project's code on
-this machine. `projectPath` is the extension's folder, the one that holds
+`value.readiness.listingDraft`, a draft of the local `STORE.md`, when the
+server read the project's code on this machine. It is not the extension.dev
+listing record: `sync-listing` writes that record from the saved file, and
+`extension_release_read` `include: ["listing"]` reads it back. `projectPath` is the extension's folder, the one that holds
 `manifest.json` or `package.json`. With no path, the server reads the client's directory (its
 single MCP root, else the server's working directory) when that directory
 itself holds `src/manifest.json` or `manifest.json` and is not another
@@ -488,10 +501,11 @@ Keep one file. When a project already has a `CHROMEWEBSTORE.md`, or another
 skill in the session asks for one, carry its listing copy, permission
 justifications, single purpose and version history into `STORE.md` (the
 shared sections and `## Chrome Web Store`) and maintain them there: the
-submission, the preflight and the listing draft read `STORE.md` and never
-the other file, so copy left in it reaches no store. Its privacy section
+submission, `sync-listing` and the preflight read `STORE.md` and never
+the other file (the STORE.md draft offers its lines once, as
+`prefilledFrom`), so copy left in it reaches no store. Its privacy section
 does not carry over as written; those rows stay the owner's (see The
-listing draft). If the person wants to keep `CHROMEWEBSTORE.md`, leave it a
+STORE.md draft). If the person wants to keep `CHROMEWEBSTORE.md`, leave it a
 copy of the Chrome section and keep it out of the zip.
 
 What that means in practice:
@@ -500,7 +514,8 @@ What that means in practice:
   nothing to Google. It answers `listing-recorded` with
   `value.stores.chrome.pasteInDashboard`: each field with its dashboard tab
   (Store listing, Privacy, Distribution, Test instructions) and the
-  `STORE.md` line to paste from, or the listing record for the screenshots.
+  `STORE.md` line to paste from, or the extension.dev listing record for the
+  screenshots.
   The owner pastes them in the item's dashboard.
 - The preflight reads every dashboard-only Chrome field as `unknown`, with
   its tab and the item's dashboard address, never as `have`. Google's API
@@ -555,7 +570,7 @@ Update `STORE.md` in the same change that makes it stale:
 - **Data handling changed**: quote the new code facts to the owner and ask
   for a fresh privacy section, policy and Firefox
   `data_collection_permissions` declaration before submitting; the three
-  must agree, and only the owner writes them (see The listing draft).
+  must agree, and only the owner writes them (see The STORE.md draft).
 - **Store rejection**: record the reason and the fix in version history, so
   the next submission does not repeat it.
 

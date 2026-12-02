@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- Every hand-written run line of the MCP package carries `@latest`:
+  `npx -y @extension.dev/mcp@latest` in `debugging.md`, the device login
+  and `whoami` lines in `publishing.md`, and `npm i -D extension@latest` in
+  `migrating.md`. The `npx extension@<version in package.json>` form and
+  the project's own installed `extension` CLI stay as they are.
+- `store-md.md` says most listing rows read the extension.dev listing
+  record, which a requirement's `how` names as "the listing draft on the
+  project's <Store> store page in console", so a STORE.md line clears its
+  row only once the `sync-listing` call the `how` names copies it there,
+  and the bring list's `clearedBy` repeats that `how` word for word.
+- `store-md.md` says the preflight is compact by default: rows on file
+  are counted in `onFile`, a missing row comes without `format`, and only
+  `detail: true` or `detail` naming stores or row ids returns `format`.
+- `sync-listing` with `screenshots` is taught as a plain act under the
+  owner's own token, asking a workspace owner only for a value the
+  platform derives, as the server answers.
+- "Listing draft" named two things. The local draft is now "the STORE.md
+  draft" (`value.readiness.listingDraft`, its section renamed), and the
+  stored listing is "the extension.dev listing record", which
+  `extension_release_read` `include: ["listing"]` reads back. The draft
+  does read a `CHROMEWEBSTORE.md` once, as `prefilledFrom`.
+- `publishing.md` teaches `extension_project_create` `newWorkspace: true`
+  (with an optional `workspaceName`), one approval for a new workspace and
+  its first project and the way on at the project limit, and the
+  `package-json-missing` refusal of a folder with no `package.json`.
+  `store-md.md` says a theme's screenshot comes from themes.extension.dev
+  or a 1280x800 PNG in `store/screenshots/chrome/`.
+
 ## 2.0.0
 
 - The plugin starts the MCP server at `@extension.dev/mcp@12.0.0`, which

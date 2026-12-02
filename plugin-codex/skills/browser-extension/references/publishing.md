@@ -104,8 +104,9 @@ Run through this before any submission; each item is a common rejection:
    matching results on the page" rather than "Uses MutationObserver".
 6. Screenshots at the store's accepted sizes: `extension_screenshot` with
    `store` captures 1280x800 as a 24-bit PNG, which every store takes;
-   `sync-listing` `screenshots` writes them to the listing record (the
-   Screenshots door in [store-md.md](store-md.md)).
+   `sync-listing` `screenshots` writes them to the extension.dev listing
+   record, which the screenshot rows read; a file left in the folder clears
+   nothing (the Screenshots door in [store-md.md](store-md.md)).
 7. Privacy policy linked if any user data is touched, with disclosures in
    the owner's own words matching what the code actually does.
 8. Version notes written; version number bumped from the last submission.
@@ -223,8 +224,8 @@ connected:
 
 ```bash
 # One-time device login: approve the printed code at extension.dev/device
-npx @extension.dev/mcp login --project <workspace>/<project>   # MCP: extension_auth_login
-npx @extension.dev/mcp whoami                                  # MCP: extension_auth_read
+npx @extension.dev/mcp@latest login --project <workspace>/<project>   # MCP: extension_auth_login
+npx @extension.dev/mcp@latest whoami                                  # MCP: extension_auth_read
 
 # Publish the built extension (build link)
 EXTENSION_DEV_TOKEN=<token> extension publish   # MCP: extension_publish
@@ -254,7 +255,13 @@ not there. Project creation can only target an existing workspace, so when
 the workspace itself is not there yet, call `extension_workspace_create`
 before `extension_project_create`: it is two-phase like login (a code and a
 URL a signed-in GitHub user approves, then a second call with the returned
-`deviceCode`), and whoever approves the code owns the workspace.
+`deviceCode`), and whoever approves the code owns the workspace. Or call
+`extension_project_create` with `newWorkspace: true` (and an optional
+`workspaceName`): one approval creates the workspace, owned by the
+approver, and its first project, which is also the way on when the account
+is at its project limit. A `projectPath` folder with no `package.json` is
+refused with `package-json-missing` before anything is uploaded: write the
+`value.packageJson` it answers, tell the person, and call again.
 
 Several projects in one workspace cost one approval, not two each. Both
 tools take `projects` in place of `project`:
@@ -490,7 +497,7 @@ status back, and that is the call you watch with.
    block per row in the reply, with its `asks` carried through as the
    answer gives it and its own `codeFacts` beside it. Wait for the owner's
    words and write only what the owner says. Never draft these answers or
-   a PRIVACY.md (see store-md.md, The listing draft).
+   a PRIVACY.md (see store-md.md, The STORE.md draft).
 5. Capture screenshots with each store's `gallery` capture call until every
    store reads `ready`, and show them to the owner.
 6. Show the owner the whole `STORE.md`, commit and push it, build, and take

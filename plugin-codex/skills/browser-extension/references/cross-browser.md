@@ -138,7 +138,7 @@ requested at runtime via `permissions.request()`. Full category list:
 https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/
 
 The declaration is the owner's, never the agent's (Cezar's ruling of
-2026-11-01, see the listing draft in [store-md.md](store-md.md)). When the
+2026-11-01, see The STORE.md draft in [store-md.md](store-md.md)). When the
 manifest lacks it, say so, quote the code facts (the network and
 remote-code call sites with file and line, storage use) and ask the owner
 for the value; never write or propose one, not even `"none"`. Write the
