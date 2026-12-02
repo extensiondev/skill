@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1
 
 - Every hand-written run line of the MCP package carries `@latest`:
   `npx -y @extension.dev/mcp@latest` in `debugging.md`, the device login
