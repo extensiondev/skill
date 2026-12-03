@@ -437,10 +437,10 @@ The same `preflight` answers `value.releaseLoop` from the saved store
 settings: what one release does at each store and how many owner approvals
 it takes. It changes nothing. It is answered for the stores whose read can
 submit; a store that cannot is left out of the count and named in `excluded`
-with the reason its checks give, and when no asked store can submit there is
-no loop.
+(its `store` and `reason`, the reason its checks give), and when no asked
+store can submit there is no loop.
 
-- `stores[]`: per store, `mode` (the saved submission mode, or
+- `stores[]`: per store, `store`, `mode` (the saved submission mode, or
   `defaultMode: true` with the least public default: Chrome
   `draft-until-public`, Edge and Safari `draft`, Firefox `unlisted`),
   `lands` (where an upload ends up: `review`, `draft`, `signed-unlisted`,

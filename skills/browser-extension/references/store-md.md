@@ -388,8 +388,9 @@ to the owner:
   read for it. A file to save as it is at the project root, holding the
   manifest's own name and summary (`_locales` messages resolved) under
   `## Listing`, and the `prefilledFrom` lines when there are any.
-- `fromCode`: the lines read from the manifest, each with `line`, `section`,
-  `stores`, `value` and `from` (the file and key it came from). When
+- `fromCode`: the lines read from the manifest, each with `field` (the
+  listing field), `line`, `section`, `stores`, `value` and `from` (the file
+  and key it came from). When
   `STORE.md` exists, add these lines under `## Listing` yourself.
 - `prefilledFrom`: present only when the project holds a
   `CHROMEWEBSTORE.md`. The owner's own lines read from it: `file`, `fields`,

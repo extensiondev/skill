@@ -1,0 +1,122 @@
+{
+  "writtenBy": "apps/web/mcp.extension.dev tests/platform/store-listing.spec.ts in the extension.dev monorepo, from its real-shape preflight fixtures; WRITE_SKILL_PREFLIGHT=1 rewrites it",
+  "paths": [
+    "releaseLoop.approvals",
+    "releaseLoop.excluded",
+    "releaseLoop.excluded[].reason",
+    "releaseLoop.excluded[].store",
+    "releaseLoop.foldCall",
+    "releaseLoop.oneApproval",
+    "releaseLoop.say",
+    "releaseLoop.stores",
+    "releaseLoop.stores[].defaultMode",
+    "releaseLoop.stores[].fold",
+    "releaseLoop.stores[].fold.storeMd",
+    "releaseLoop.stores[].fold.submissionMode",
+    "releaseLoop.stores[].lands",
+    "releaseLoop.stores[].mode",
+    "releaseLoop.stores[].store",
+    "releaseLoop.stores[].then",
+    "releaseLoop.watch",
+    "listingDraft.agentWrites",
+    "listingDraft.agentWrites[].facts",
+    "listingDraft.agentWrites[].field",
+    "listingDraft.agentWrites[].limit",
+    "listingDraft.agentWrites[].line",
+    "listingDraft.agentWrites[].section",
+    "listingDraft.agentWrites[].stores",
+    "listingDraft.exists",
+    "listingDraft.file",
+    "listingDraft.fromCode",
+    "listingDraft.fromCode[].field",
+    "listingDraft.fromCode[].from",
+    "listingDraft.fromCode[].line",
+    "listingDraft.fromCode[].section",
+    "listingDraft.fromCode[].stores",
+    "listingDraft.fromCode[].value",
+    "listingDraft.gallery",
+    "listingDraft.gallery[].folder",
+    "listingDraft.gallery[].ready",
+    "listingDraft.gallery[].say",
+    "listingDraft.gallery[].shots",
+    "listingDraft.gallery[].shots[].clears",
+    "listingDraft.gallery[].shots[].file",
+    "listingDraft.gallery[].shots[].reason",
+    "listingDraft.gallery[].shots[].size",
+    "listingDraft.gallery[].source",
+    "listingDraft.gallery[].store",
+    "listingDraft.gallery[].takes",
+    "listingDraft.ownerAnswers",
+    "listingDraft.ownerAnswers[].asks",
+    "listingDraft.ownerAnswers[].codeFacts",
+    "listingDraft.ownerAnswers[].id",
+    "listingDraft.prefilledFrom",
+    "listingDraft.prefilledFrom.fields",
+    "listingDraft.prefilledFrom.file",
+    "listingDraft.prefilledFrom.lines",
+    "listingDraft.prefilledFrom.lines[].field",
+    "listingDraft.prefilledFrom.lines[].from",
+    "listingDraft.prefilledFrom.lines[].line",
+    "listingDraft.prefilledFrom.lines[].section",
+    "listingDraft.prefilledFrom.lines[].stores",
+    "listingDraft.prefilledFrom.lines[].value",
+    "listingDraft.prefilledFrom.notMapped",
+    "listingDraft.prefilledFrom.say",
+    "listingDraft.prefilledFrom.stillEmpty",
+    "listingDraft.say",
+    "listingDraft.storeMd"
+  ],
+  "releaseLoop": {
+    "stores": [
+      {
+        "store": "chrome",
+        "mode": "draft-until-public",
+        "defaultMode": true,
+        "lands": "draft",
+        "then": [
+          "publish"
+        ],
+        "fold": {
+          "submissionMode": "public"
+        }
+      },
+      {
+        "store": "edge",
+        "mode": "draft",
+        "defaultMode": true,
+        "lands": "draft",
+        "then": [
+          "publish"
+        ],
+        "fold": {
+          "submissionMode": "review"
+        }
+      },
+      {
+        "store": "firefox",
+        "mode": "unlisted",
+        "defaultMode": true,
+        "lands": "signed-unlisted"
+      },
+      {
+        "store": "safari",
+        "mode": "draft",
+        "defaultMode": true,
+        "lands": "testflight",
+        "then": [
+          "publish",
+          "release"
+        ],
+        "fold": {
+          "submissionMode": "review",
+          "storeMd": "- Release: after approval"
+        }
+      }
+    ],
+    "approvals": 3,
+    "oneApproval": false,
+    "foldCall": "extension_approvals_request {act: \"extension_submit\", args: {action: \"configure-store\", store, storeSettings: {submissionMode}}}; fold.storeMd goes under \"## Safari\" in STORE.md",
+    "watch": "extension_release_read {include: [\"stores\"]} after the approval: report each store live on its own read word, never an inferred one.",
+    "say": "Under the saved settings the next release costs 3 owner approvals: Chrome stops at a draft, then publish; Edge stops at a draft, then publish; Firefox is signed unlisted; Safari stops at the TestFlight build, then publish and release. What would put the release on one approval: Chrome with submission mode `public`; Edge with submission mode `review`; Safari with submission mode `review` and the STORE.md line `- Release: after approval`. This is less private than the default, so it is the owner's choice and never made for them."
+  }
+}

@@ -320,6 +320,90 @@ test(
   },
 );
 
+const HOSTED_PREFLIGHT = JSON.parse(readFileSync(join(here, "fixtures", "hosted-preflight.json"), "utf8"));
+const HOSTED_PATHS = new Set(HOSTED_PREFLIGHT.paths);
+
+function pathsOf(value, at = "") {
+  if (Array.isArray(value)) return value.flatMap((item) => pathsOf(item, `${at}[]`));
+  if (!value || typeof value !== "object") return [];
+
+  return Object.entries(value).flatMap(([key, inner]) => {
+    const path = `${at}${at ? "." : ""}${key}`;
+    return [path, ...pathsOf(inner, path)];
+  });
+}
+
+function leafNames(root) {
+  return [...new Set(HOSTED_PREFLIGHT.paths.filter((path) => path.startsWith(`${root}.`)).map((path) => path.split(".").pop().replace(/\[\]$/, "")))].sort();
+}
+
+function sectionOf(file, heading) {
+  const text = readFileSync(join(skillDir, "references", file), "utf8");
+  const start = text.indexOf(`\n${heading}\n`);
+  assert.ok(start >= 0, `${file} has no "${heading}" section`);
+
+  const level = heading.match(/^#+/)[0];
+  const rest = text.slice(start + heading.length + 2);
+  const end = rest.search(new RegExp(`\\n#{1,${level.length}} `));
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+const PREFLIGHT_PROSE = [
+  { root: "listingDraft", file: "store-md.md", heading: "## The STORE.md draft" },
+  { root: "releaseLoop", file: "publishing.md", heading: "### What the next release costs: the release loop" },
+];
+
+test("every field an extension_submission_read eval mock carries is one the hosted preflight answers", () => {
+  const mocks = mockedTools(join(root, "evals")).filter(({ name }) => name === "extension_submission_read");
+  assert.ok(mocks.length > 0, "no eval mocks extension_submission_read; the walk found none");
+
+  for (const { file } of mocks) {
+    const { value } = JSON.parse(readFileSync(file, "utf8"));
+    const carried = [
+      ...pathsOf(value.releaseLoop ?? {}).map((path) => `releaseLoop.${path}`),
+      ...pathsOf(value.readiness?.listingDraft ?? {}).map((path) => `listingDraft.${path}`),
+    ];
+    const unknown = carried.filter((path) => !HOSTED_PATHS.has(path));
+
+    assert.deepEqual(unknown, [], `${file} carries fields the hosted preflight never answers: ${unknown.join(", ")}`);
+  }
+});
+
+test("an eval's mocked release loop is the hosted answer under the least public defaults", () => {
+  for (const { file } of mockedTools(join(root, "evals")).filter(({ name }) => name === "extension_submission_read")) {
+    const mock = JSON.parse(readFileSync(file, "utf8"));
+    if (!mock.value.releaseLoop) continue;
+
+    if (process.env.WRITE_SKILL_PREFLIGHT) {
+      mock.value.releaseLoop = HOSTED_PREFLIGHT.releaseLoop;
+      writeFileSync(file, `${JSON.stringify(mock, null, 2)}\n`);
+    }
+
+    assert.deepEqual(mock.value.releaseLoop, HOSTED_PREFLIGHT.releaseLoop, `${file} mocks a release loop the hosted server does not answer; rewrite it with WRITE_SKILL_PREFLIGHT=1`);
+  }
+});
+
+test("the release loop and listing draft prose names every field the hosted preflight answers, and only those", () => {
+  for (const { root: object, file, heading } of PREFLIGHT_PROSE) {
+    const section = sectionOf(file, heading);
+    const fields = leafNames(object);
+    const named = new Set([...section.matchAll(/`([A-Za-z][A-Za-z.[\]]*)(?=[`: ])/g)].flatMap((m) => m[1].replace(/\[\]/g, "").split(".")));
+    const untaught = fields.filter((field) => !named.has(field));
+
+    assert.deepEqual(untaught, [], `${file} "${heading}" never names these fields of ${object}: ${untaught.join(", ")}`);
+
+    const bulleted = [...section.matchAll(/^\s*- `([A-Za-z]+)(?:\[\])?`:/gm)].map((m) => m[1]);
+    const invented = bulleted.filter((field) => !fields.includes(field));
+
+    assert.ok(bulleted.length > 0, `${file} "${heading}" lists no field; the scan is broken`);
+    assert.deepEqual(invented, [], `${file} "${heading}" describes fields ${object} does not carry: ${invented.join(", ")}`);
+  }
+
+  for (const [, path] of allSkillText.matchAll(/`(?:value\.)?(?:readiness\.)?((?:releaseLoop|listingDraft)\.[A-Za-z.[\]]+)`/g)) {
+    assert.ok(HOSTED_PATHS.has(path), `the skill names \`${path}\`, which the hosted preflight does not answer`);
+  }
+});
+
 /* @invariant
  * The MCP's docs/network.json is the one list of hosts the server reaches,
  * and its own test fails when the source names a host the file does not
