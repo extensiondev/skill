@@ -294,12 +294,30 @@ answers the list per store, free and without writing anything:
   build" or "you supply", `clearedBy` naming the exact door that clears the
   row (on a row that reads the listing record, the platform's `how` word
   for word), `decideOnce` on the rows a store never lets you change, and
-  `neverPrefilled` on every privacy or data answer; `say` is the paragraph
-  to read to the person.
+  `neverPrefilled` on every privacy or data answer; `value.sayToPerson`
+  carries the paragraph to read to the person.
 - `value.stores.<store>.readyForReview`: true only when no required row is
   missing.
 
-Read the bring list to the person at project creation and before the first
+**Brief while no store is connected.** Until a store asked about is
+connected, the preflight answers brief:
+
+- Each store's `requirements.items` lists only the missing required rows,
+  by `id` with `how` and `docs`; a `docs`, `dashboardUrl` or `actual` that
+  several rows share is said once on `requirements`. The other rows are
+  counted (`missingOptional`, `unknown`, `onFile`), and
+  `value.readiness` names every id by who supplies it.
+- `bringList` keeps only its `decideOnce` and `neverPrefilled` ids and a
+  `notOnFile` count. Warnings carry their `id` and `label`.
+- `value.sayToPerson` is the readiness summary, the lines to read to the
+  person, and `value.nextStep.say` is the one next step (connecting a
+  store). `value.readiness` leaves its own summary to `sayToPerson`.
+- Call again with `detail: ["<store>"]` for the full requirements and
+  bring list of that store, `detail: ["<row or check id>"]` for one row
+  or check, or `detail: ["readiness"]` for the readiness in full.
+
+Read the bring list to the person at project creation (from `value.readiness`
+and `value.sayToPerson` while no store is connected) and before the first
 review send, in the store's own numbers. The draft upload never waits on
 it: Chrome and Edge drafts do not enter review, a Firefox unlisted upload
 is signed without a listing, and a Safari upload stops at App Store Connect
