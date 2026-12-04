@@ -8,7 +8,7 @@
   "author": {
     "name": "extension.dev",
     "email": "hello@extension.dev",
-    "url": "https://extension.dev"
+    "url": "https://www.extension.dev"
   },
   "homepage": "https://github.com/extensiondev/skill",
   "repository": "https://github.com/extensiondev/skill",
@@ -35,11 +35,11 @@
     "mcp"
   ],
   "urls": {
-    "website": "https://extension.dev",
+    "website": "https://www.extension.dev",
     "documentation": "https://docs.extension.dev",
-    "support": "https://extension.dev/support",
-    "privacyPolicy": "https://extension.dev/privacy",
-    "termsOfService": "https://extension.dev/terms"
+    "support": "https://www.extension.dev/support",
+    "privacyPolicy": "https://www.extension.dev/privacy",
+    "termsOfService": "https://www.extension.dev/terms"
   },
   "network": {
     "hosts": [

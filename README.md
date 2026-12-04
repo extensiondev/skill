@@ -17,11 +17,11 @@ npx skills add extensiondev/skill
 
 @extension.dev/skill is an Agent Skill for Claude Code, Grok Build (formerly Cursor), GitHub Copilot, Codex, Devin Desktop (formerly Windsurf) and any agent that supports the open [Agent Skills](https://agentskills.io) format. Your agent learns to build, debug and publish one extension for every browser.
 
-[Documentation](https://extension.dev) · [extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp) · [Extension.js](https://extension.js.org) · [Discord](https://discord.gg/BRqbPDfPxb)
+[Documentation](https://www.extension.dev) · [extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp) · [Extension.js](https://extension.js.org) · [Discord](https://discord.gg/BRqbPDfPxb)
 
 ## Why @extension.dev/skill
 
-Powered by [extension.dev](https://extension.dev), this is the knowledge
+Powered by [extension.dev](https://www.extension.dev), this is the knowledge
 half of the extension.dev agent stack:
 
 - **[extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp)**

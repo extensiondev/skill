@@ -154,8 +154,8 @@ full reference is at https://docs.extension.dev/tools/mcp.
 ## Privacy policy
 
 The plugin itself stores nothing. What the server sends is listed above, and
-the platform's policy is at https://extension.dev/privacy. Support is at
-https://extension.dev/support and the documentation at
+the platform's policy is at https://www.extension.dev/privacy. Support is at
+https://www.extension.dev/support and the documentation at
 https://docs.extension.dev.
 
 ## Source

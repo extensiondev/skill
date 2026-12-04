@@ -6,7 +6,7 @@
   "author": {
     "name": "extension.dev",
     "email": "hello@extension.dev",
-    "url": "https://extension.dev"
+    "url": "https://www.extension.dev"
   },
   "homepage": "https://github.com/extensiondev/skill",
   "repository": "https://github.com/extensiondev/skill",
@@ -47,10 +47,10 @@
           "Test",
           "Ship"
         ],
-        "websiteURL": "https://extension.dev",
-        "supportURL": "https://extension.dev/support",
-        "privacyPolicyURL": "https://extension.dev/privacy",
-        "termsOfServiceURL": "https://extension.dev/terms",
+        "websiteURL": "https://www.extension.dev",
+        "supportURL": "https://www.extension.dev/support",
+        "privacyPolicyURL": "https://www.extension.dev/privacy",
+        "termsOfServiceURL": "https://www.extension.dev/terms",
         "defaultPrompt": [
           "Create a Chrome extension that highlights every external link on the page, and prove it injects.",
           "Build my extension for Chrome and Firefox from one codebase and tell me what the manifest needs.",

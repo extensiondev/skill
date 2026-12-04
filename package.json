@@ -16,7 +16,7 @@
   "bugs": {
     "url": "https://github.com/extensiondev/skill/issues"
   },
-  "homepage": "https://extension.dev",
+  "homepage": "https://www.extension.dev",
   "engines": {
     "node": ">=20.18"
   },
