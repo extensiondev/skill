@@ -223,11 +223,11 @@ The platform fails silently when you get one of these wrong.
     bundled file or a generated data URL, never a path that does not exist.
     An undeclared 128x128 PNG on disk: declare it and rebuild. With none,
     save a placeholder at `icons/icon-128.png` and tell the owner.
-12. **Use `async`/`await` with the promise-based APIs.** No `.then()` chains
-    or callbacks. In message listeners, return `true` only when you
-    respond asynchronously. Never `await` at the top level of a
-    content script: it is a classic script and the build refuses it. Put
-    the start-up reads in an `async function init()` and call it.
+12. **Use `async`/`await` with the promise-based APIs.** No `.then()` or
+    callbacks; Firefox MV2 `chrome.*` is callback-only: await `browser.*`.
+    Message listeners return `true` only to respond asynchronously. No
+    top-level `await` in a content script (the build refuses it): put
+    start-up reads in an `async function init()` you call.
 13. **Env vars need the `EXTENSION_PUBLIC_` prefix** to reach extension code.
     `import.meta.env.EXTENSION_PUBLIC_BROWSER` identifies the current target
     at runtime; use it for browser branching.
