@@ -57,15 +57,16 @@ Prefer its two companions over guessing:
 ## Workflow
 
 1. **A new extension starts from the scaffold, never a hand-written
-   manifest.** However small the ask ("create", "build", "make an extension
-   that ...") looks, run
+   manifest.** Run
    `npx extension@latest create <name> --template=<slug>` (MCP:
    `extension_templates_read`, `extension_create`) and edit what it wrote: the
    scaffold gives the project its root `package.json`, build scripts and
    `src/manifest.json`, and a lone root `manifest.json` has none of them, so
    nothing here can build, run or verify it. Pick the slug from
    [references/templates.md](references/templates.md). Write that layout by
-   hand only when scaffolding is ruled out (no network, or the person asks).
+   hand only for a theme (no template makes one; then run
+   `extension_theme_verify`) or when scaffolding is ruled out (no network, or
+   the person asks).
    An existing extension (a webpack, Vite, gulp or pug build) is
    the other common start: follow
    [references/migrating.md](references/migrating.md) instead of scaffolding.
