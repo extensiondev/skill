@@ -1,6 +1,6 @@
 # Template Catalog
 
-The [examples repo](https://github.com/extension-js/examples) is a living
+The [templates repo](https://github.com/extension-js/templates) is a living
 pattern library: 50+ working extensions, each buildable and tested in CI.
 Treat it as the canonical answer to "how do I implement X in an extension"
 before writing anything from scratch.
@@ -29,7 +29,7 @@ The pointer is `{ schema: "templates-catalog-channel/v1", channel: "latest",
 commit, catalog }`, where `catalog` is the path of the document for that
 commit, `/extension-dev/catalog/<commit>.json` on the same host, served
 immutable. The document is `{ schema: "templates-catalog/v1", source: { repo:
-"extension-js/examples", commit }, generatedAt, workspace, templates }`. Each
+"extension-js/templates", commit }, generatedAt, workspace, templates }`. Each
 template carries the upstream metadata (surfaces, framework, permissions,
 entry points, files, difficulty, use cases) plus `project` (the curated
 platform project it is built as), `downloads` (one packaged zip URL per
@@ -91,13 +91,13 @@ directly. For browsing by hand, each template's `repositoryUrl` in the
 catalog opens it at the pinned commit:
 
 ```
-https://github.com/extension-js/examples/tree/<commit>/examples/<slug>
+https://github.com/extension-js/templates/tree/<commit>/examples/<slug>
 ```
 
 Raw file access is `sources.base` plus a path from `files`:
 
 ```
-https://raw.githubusercontent.com/extension-js/examples/<commit>/examples/<slug>/<file>
+https://raw.githubusercontent.com/extension-js/templates/<commit>/examples/<slug>/<file>
 ```
 
 Packaged builds are the catalog's `downloads`, one zip per browser on
@@ -107,7 +107,7 @@ read its source instead of guessing a URL.
 
 ## Contributing a pattern back
 
-If a project produces a reusable pattern, add it to the examples repo under
+If a project produces a reusable pattern, add it to the templates repo under
 `examples/<slug>/` with a `template.meta.json` (title, tags, difficulty,
 useCases, firstSteps). The `generate-templates-meta.mjs` script auto-detects
 framework, surfaces, permissions, and entry points; CI builds and tests it,
