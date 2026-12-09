@@ -559,9 +559,10 @@ not to `extension_builds_read`, so say what they do before calling them:
   or production). A rebuild keeps the build id of the build before it, so
   follow it with `get` and match the `runId`.
 - `action: "configure"` changes build settings per browser (`enabled`,
-  `installCommand`, `buildCommand`, `outputDirectory`). A workspace owner
-  approves the exact change first: the first call answers with an approval
-  URL, and a second call with that `approvalId` applies it once.
+  `installCommand`, `buildCommand`, `outputDirectory`). It is a plain
+  call under a workspace owner's own token with no approval page: the first
+  call applies the change, and a token minted by an account that is not an
+  owner is refused with `OWNER_REQUIRED`.
 - `action: "create-channel"` adds a release channel that
   `extension_release_promote` can then point at a build.
 
