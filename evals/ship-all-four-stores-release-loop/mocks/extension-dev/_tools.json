@@ -30,7 +30,7 @@
     },
     {
       "name": "extension_release_read",
-      "description": "Read where a project stands on extension.dev: channels, builds, store submissions and reviews, history, rollout and listings. Answers the sections include names. Read-only; extension_release_promote moves a channel, extension_submit acts on stores, extension_approvals_request asks.",
+      "description": "Read a project's channels, builds, stores, history, rollout and listings on extension.dev, read-only; with stores, waitSeconds waits for a review or signing change. Answers the sections include names; extension_release_promote moves a channel, extension_submit acts on stores, extension_approvals_request asks.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -69,11 +69,11 @@
                 "safari"
               ]
             },
-            "description": "stores: re-read these stores now (once per two minutes)."
+            "description": "stores: re-read these stores now (once per 2m)."
           },
           "waitSeconds": {
             "type": "number",
-            "description": "refresh: seconds to wait for the check, 0 to 600 (omitted: 0); the hosted server waits at most 45 and says so in warnings."
+            "description": "stores: seconds to wait for a submission's review or signing state to change, read every 30s (with refresh, the check too), 0 to 600 (omitted: 0); hosted waits at most 45 and warns."
           },
           "submissionId": {
             "type": "string",
@@ -107,7 +107,7 @@
           },
           "api": {
             "type": "string",
-            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+            "description": "API URL (EXTENSION_DEV_API_URL, else extension.dev)."
           }
         },
         "required": []
@@ -115,7 +115,7 @@
     },
     {
       "name": "extension_submission_read",
-      "description": "Read a project's store state: preflight answers what each store needs, status the submissions, dry-run a rehearsed submit. extension_approvals_request asks approvals; extension_submit runs them.",
+      "description": "Read a project's store state. Answers preflight, status or a dry run, as action picks; extension_approvals_request asks approvals; extension_submit runs them.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -131,7 +131,7 @@
           },
           "project": {
             "type": "string",
-            "description": "'<workspace>/<project>' login to use when several are stored."
+            "description": "Stored '{workspace}/{project}' login, if several."
           },
           "browsers": {
             "type": "array",
@@ -144,11 +144,11 @@
                 "safari"
               ]
             },
-            "description": "The stores to read."
+            "description": "The stores to read; without it, Chrome alone, and no other store is in the answer."
           },
           "buildSha": {
             "type": "string",
-            "description": "Commit sha of a completed platform build (extension_builds_read)."
+            "description": "Commit sha of a completed build (extension_builds_read)."
           },
           "version": {
             "type": "string",
@@ -156,18 +156,18 @@
           },
           "projectPath": {
             "type": "string",
-            "description": "The extension's folder (manifest.json or package.json)."
+            "description": "Folder with manifest.json or package.json."
           },
           "detail": {
             "type": [
               "boolean",
               "array"
             ],
-            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",
-            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+            "description": "API URL (EXTENSION_DEV_API_URL, else extension.dev)."
           }
         },
         "required": []
@@ -175,7 +175,7 @@
     },
     {
       "name": "extension_submit",
-      "description": "Submit an extension.dev build to the Chrome, Firefox, Edge and Safari stores. A call without approvalId, or extension_approvals_request, asks an owner to approve that exact act; the call carrying it runs it, every time; extension_submission_read answers preflight and dry runs, extension_release_read reviews, extension_release_promote channels. Uploads land least public (Chrome and Edge drafts, Firefox unlisted, Safari TestFlight) unless a saved store mode says otherwise.",
+      "description": "Submit an extension.dev build to the browser stores. A call without approvalId, or extension_approvals_request, asks an owner to approve that exact act; the call carrying it runs it, every time; extension_release_read answers reviews, extension_release_promote channels. Uploads land least public (Chrome and Edge drafts, Firefox unlisted, Safari TestFlight) unless a saved store mode says otherwise.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -192,18 +192,19 @@
               "configure-store",
               "connect",
               "first-submission",
-              "mint-signing"
+              "mint-signing",
+              "listing-visibility"
             ],
-            "description": "An act with no approvalId runs nothing and asks the owner's approval, answering its link; submit with dryRun true rehearses; extension_submission_read answers 'preflight', 'status'. submit: buildSha to the stores. sync-listing: listing from STORE.md. publish (alias review): draft to review. release (Safari): approved version on sale. cancel: withdraw from review. rollout: raise Chrome's staged rollout. configure-store: storeSettings. connect: page where the person gives the platform the key. first-submission: a first Chrome, Edge, Firefox or App Store (Safari) listing. mint-signing (Safari): register the bundle id, mint certificates and profiles.",
+            "description": "An act with no approvalId runs only on an owner's approval of that exact act: it answers the approval link, or a client showing the link holds the call until approved; extension_submission_read answers 'preflight', 'status'. submit: buildSha to the stores. sync-listing: listing from STORE.md. publish (alias review): draft to review. release (Safari): approved version on sale. cancel: withdraw from review. rollout: raise Chrome's staged rollout. configure-store: storeSettings. connect: page where the person gives the key. first-submission: a store's first listing. mint-signing (Safari): bundle id, certificates and profiles. listing-visibility: hidden.",
             "default": "submit"
           },
           "project": {
             "type": "string",
-            "description": "'<workspace>/<project>' login to use when several are stored."
+            "description": "Stored '{workspace}/{project}' login, if several."
           },
           "workspace": {
             "type": "string",
-            "description": "connect: a workspace, for its shared account."
+            "description": "connect: a workspace's shared account."
           },
           "browsers": {
             "type": "array",
@@ -216,11 +217,11 @@
                 "safari"
               ]
             },
-            "description": "Stores; submit, publish and sync-listing take several under one approval."
+            "description": "Stores; submit, publish, sync-listing take several under one approval."
           },
           "buildSha": {
             "type": "string",
-            "description": "Commit sha of a completed platform build (extension_builds_read)."
+            "description": "Commit sha of a completed build (extension_builds_read)."
           },
           "version": {
             "type": "string",
@@ -228,15 +229,15 @@
           },
           "dryRun": {
             "type": "boolean",
-            "description": "Omitted: submit dry runs, other actions run. true sends nothing: sync-listing answers what it would write, other acts run nothing. false submits once approved and stops at the draft under the default modes."
+            "description": "Omitted: submit dry runs, other actions run. true sends nothing (sync-listing: what it would write). false submits once approved and stops at the draft under the default modes."
           },
           "projectPath": {
             "type": "string",
-            "description": "Project root, for sync-listing; nothing local is uploaded."
+            "description": "sync-listing: project root; nothing local is uploaded."
           },
           "approvalId": {
             "type": "string",
-            "description": "Once approved, with the same arguments; a real submission needs a workspace owner's approval every time."
+            "description": "Once approved, same arguments; a real submission needs a workspace owner's approval every time."
           },
           "screenshots": {
             "type": "array",
@@ -254,11 +255,11 @@
               "boolean",
               "array"
             ],
-            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",
-            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+            "description": "API URL (EXTENSION_DEV_API_URL, else extension.dev)."
           },
           "store": {
             "type": "string",
@@ -272,7 +273,7 @@
           },
           "storeSettings": {
             "type": "object",
-            "description": "configure-store: only what changes; a publishing mode asks approval; no credentials; Safari release mode is STORE.md's `- Release:` line."
+            "description": "configure-store: only what changes; a publishing mode asks approval; no credentials; Safari release mode is STORE.md's `- Release:` line; TestFlight contact: betaReviewContactName, Email, Phone."
           },
           "submissionId": {
             "type": "string",
@@ -280,11 +281,15 @@
           },
           "buildNumber": {
             "type": "integer",
-            "description": "Safari publish or release: TestFlight build number (default newest)."
+            "description": "Safari publish, release: TestFlight build number (default newest)."
           },
           "deployPercentage": {
             "type": "number",
-            "description": "rollout: new share of users, 1 to 100, above the current one."
+            "description": "rollout: new user share, 1 to 100, above current."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "true hides Firefox's listing, false shows it, omitted reads."
           },
           "connectSession": {
             "type": "string",
@@ -296,7 +301,7 @@
           },
           "waitSeconds": {
             "type": "number",
-            "description": "Seconds to wait for the result (with approvalId, the approval), 0 to 600 (omitted: 180, no wait for the approval; status, connect, first-submission: 0; a guided connect: 180); the hosted server waits at most 45 and says so in warnings."
+            "description": "Seconds to wait for the result (with approvalId, the approval), 0 to 600 (omitted: 180, no wait for the approval; connect, first-submission: 0; a guided connect: 180); hosted waits at most 45 and warns."
           }
         },
         "required": []

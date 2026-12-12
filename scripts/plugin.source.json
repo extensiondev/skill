@@ -44,6 +44,8 @@
   "network": {
     "hosts": [
       "www.extension.dev",
+      "extension.js.org",
+      "docs.extension.dev",
       "mcp.extension.dev",
       "registry.extension.land",
       "raw.githubusercontent.com",

@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "extension_submission_read",
-      "description": "Read a project's store state: preflight answers what each store needs, status the submissions, dry-run a rehearsed submit. extension_approvals_request asks approvals; extension_submit runs them.",
+      "description": "Read a project's store state. Answers preflight, status or a dry run, as action picks; extension_approvals_request asks approvals; extension_submit runs them.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -18,7 +18,7 @@
           },
           "project": {
             "type": "string",
-            "description": "'<workspace>/<project>' login to use when several are stored."
+            "description": "Stored '{workspace}/{project}' login, if several."
           },
           "browsers": {
             "type": "array",
@@ -31,11 +31,11 @@
                 "safari"
               ]
             },
-            "description": "The stores to read."
+            "description": "The stores to read; without it, Chrome alone, and no other store is in the answer."
           },
           "buildSha": {
             "type": "string",
-            "description": "Commit sha of a completed platform build (extension_builds_read)."
+            "description": "Commit sha of a completed build (extension_builds_read)."
           },
           "version": {
             "type": "string",
@@ -43,18 +43,18 @@
           },
           "projectPath": {
             "type": "string",
-            "description": "The extension's folder (manifest.json or package.json)."
+            "description": "Folder with manifest.json or package.json."
           },
           "detail": {
             "type": [
               "boolean",
               "array"
             ],
-            "description": "true, or [\"chrome\", \"safari.subtitle\"], answers those readiness rows in full."
+            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",
-            "description": "Base URL; omitted: EXTENSION_DEV_API_URL, else extension.dev."
+            "description": "API URL (EXTENSION_DEV_API_URL, else extension.dev)."
           }
         },
         "required": []

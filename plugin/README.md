@@ -128,7 +128,9 @@ full reference is at https://docs.extension.dev/tools/mcp.
   dependencies from `registry.npmjs.org`. Reading a template's source fetches
   its file tree from `api.github.com` and its files from
   `raw.githubusercontent.com`.
-- Docs search sends the query text to `www.extension.dev`, with no login.
+- Docs search sends the query text to `www.extension.dev`, with no login,
+  and reads the first result's published page from `extension.js.org` or
+  `docs.extension.dev` by its path alone.
 - Installing a managed browser downloads it: Chrome from
   `storage.googleapis.com` after reading versions at
   `googlechromelabs.github.io`, Firefox from `archive.mozilla.org` after
