@@ -93,7 +93,7 @@
   "server": {
     "name": "extension-dev",
     "package": "@extension.dev/mcp",
-    "version": "12.2.0",
+    "version": "12.3.1",
     "env": {
       "EXTENSION_DEV_NO_SKILL": "1"
     }
