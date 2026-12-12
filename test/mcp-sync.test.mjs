@@ -882,3 +882,29 @@ test("the skill calls the server by the name the MCP gives itself", () => {
     );
   }
 });
+
+/* @invariant
+ * A cold first read of a live session cost a refusal and a retry, because
+ * nothing said a session must run first (MCP ledger 1965). The MCP marks
+ * every such tool with one clause in its description; the runtime table
+ * says the same before any of them, and names the call that starts a session
+ * and the one that checks it. The tools are read from the MCP's
+ * docs/tools.json, so the row follows the server's own list. */
+const LIVE_SESSION_CLAUSE = "Needs a running session; extension_dev starts one.";
+
+test(
+  "the runtime table says to start or check a session before the tools the MCP says need one",
+  { skip: !mcpAvailable },
+  () => {
+    const { tools } = JSON.parse(readFileSync(mcpToolsJson, "utf8"));
+    const needing = tools.filter((tool) => String(tool.description ?? "").includes(LIVE_SESSION_CLAUSE)).map((tool) => tool.name);
+    const table = skillMd.slice(skillMd.indexOf("| Question | Tool |"));
+    const rows = table.slice(0, table.indexOf("\n\n")).split("\n").slice(2);
+    const first = rows.findIndex((row) => needing.some((name) => row.includes(`\`${name}\``)));
+    const sessionRow = rows.findIndex((row) => row.includes("Needs a running session") && row.includes("`extension_dev`") && row.includes("`extension_wait`"));
+
+    assert.ok(needing.includes("extension_storage_read") && needing.includes("extension_element_read"), "the MCP's tools.json marks no live-session read with the session clause");
+    assert.ok(first >= 0, "the runtime table names none of the live-session tools");
+    assert.ok(sessionRow >= 0 && sessionRow <= first, "the runtime table must say to start or check a session, with extension_dev and extension_wait, before its first live-session tool");
+  },
+);
