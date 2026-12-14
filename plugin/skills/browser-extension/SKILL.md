@@ -319,7 +319,7 @@ person `npm run dev` when a tool does the job.
 
 ## Reference files
 
-Read the one that matches the task; skip the rest.
+Read only the one that matches.
 
 | File | Read when |
 | --- | --- |
@@ -327,7 +327,7 @@ Read the one that matches the task; skip the rest.
 | [references/project-structure.md](references/project-structure.md) | Creating or reorganizing project files, HTML/mount patterns, config |
 | [references/cross-browser.md](references/cross-browser.md) | Anything touching Firefox, manifest prefixes, API namespace choices |
 | [references/api-gotchas.md](references/api-gotchas.md) | Service worker, permissions, tabs, messaging, or runtime API bugs |
-| [references/debugging.md](references/debugging.md) | The extension misbehaves and you need eyes on the live browser |
+| [references/debugging.md](references/debugging.md) | The extension misbehaves and you need eyes on the live browser, or a package audit |
 | [references/publishing.md](references/publishing.md) | Building zips, store accounts and credentials, listings, publishing, a store release and its approvals |
 | [references/store-md.md](references/store-md.md) | Creating or updating STORE.md, drafting a listing, store metadata, screenshots, reviewer notes, rejections |
 | [references/migrating.md](references/migrating.md) | Bringing an existing webpack, Vite, gulp or pug extension under the engine |
