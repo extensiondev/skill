@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The plugins pin `@extension.dev/mcp` 12.3.3, which takes a project's files on
+  create and asks one approval for the create, its files and a preview link.
+
 - The product is named extension.dev. The skill, the README and the plugin
   manifests say "extension.dev" where they said "extension.dev MCP" as a
   name, and "the extension.dev MCP server" where they mean the server. The
