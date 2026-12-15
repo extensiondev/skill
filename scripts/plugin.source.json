@@ -1,10 +1,10 @@
 {
   "name": "extension-dev",
   "displayName": "extension.dev",
-  "cursorDisplayName": "extension.dev MCP",
+  "cursorDisplayName": "extension.dev",
   "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent.",
   "shortDescription": "Ship browser extensions",
-  "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and extension.dev MCP (scaffold from a template, run the extension with hot reload, inspect the live DOM and logs, assert what it rendered, build per browser, publish a build and submit it to the Chrome Web Store, Edge Add-ons, Firefox Add-ons or the App Store). A store submission always waits for a human approval.",
+  "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and the extension.dev MCP server (scaffold from a template, run the extension with hot reload, inspect the live DOM and logs, assert what it rendered, build per browser, publish a build and submit it to the Chrome Web Store, Edge Add-ons, Firefox Add-ons or the App Store). A store submission always waits for a human approval.",
   "author": {
     "name": "extension.dev",
     "email": "hello@extension.dev",
@@ -85,7 +85,7 @@
   "icon": "assets/icon-512.png",
   "brandColor": "#000000",
   "antigravity": {
-    "description": "extension.dev MCP is the MCP server for building browser extensions. Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions.",
+    "description": "extension.dev is the MCP server for building browser extensions. Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions.",
     "homepage": "https://docs.extension.dev/tools/mcp",
     "logo": "assets/icon-512-padded.png",
     "timeoutSeconds": 1260
@@ -124,7 +124,7 @@
   },
   "codex": {
     "dir": "plugin-codex",
-    "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and the hosted extension.dev MCP, which signs in to your extension.dev account to read your workspace, create projects, read and act on builds, follow release and store status, and promote a release.",
+    "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and the hosted extension.dev MCP server, which signs in to your extension.dev account to read your workspace, create projects, read and act on builds, follow release and store status, and promote a release.",
     "server": {
       "url": "https://mcp.extension.dev/mcp",
       "auth": {

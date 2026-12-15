@@ -17,14 +17,14 @@ npx skills add extensiondev/skill
 
 @extension.dev/skill is an Agent Skill for Claude Code, Grok Build (formerly Cursor), GitHub Copilot, Codex, Devin Desktop (formerly Windsurf) and any agent that supports the open [Agent Skills](https://agentskills.io) format. Your agent learns to build, debug and publish one extension for every browser.
 
-[Documentation](https://www.extension.dev) · [extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp) · [Extension.js](https://extension.js.org) · [Discord](https://discord.gg/BRqbPDfPxb)
+[Documentation](https://www.extension.dev) · [extension.dev MCP server](https://www.npmjs.com/package/@extension.dev/mcp) · [Extension.js](https://extension.js.org) · [Discord](https://discord.gg/BRqbPDfPxb)
 
 ## Why @extension.dev/skill
 
 Powered by [extension.dev](https://www.extension.dev), this is the knowledge
 half of the extension.dev agent stack:
 
-- **[extension.dev MCP](https://www.npmjs.com/package/@extension.dev/mcp)**
+- **[extension.dev](https://www.npmjs.com/package/@extension.dev/mcp)**
   (`@extension.dev/mcp`) gives agents *hands*: MCP tools for scaffolding,
   building, live DOM inspection, log streaming, asserting expectations
   against a running extension, publishing, store submission, and headless
@@ -72,7 +72,7 @@ instead of project scope, or `-a claude-code` (or `-a cursor`, `-a copilot`,
 ### The plugin: the skill and the server together
 
 The `extension-dev` plugin in [`plugin/`](plugin/) carries the skill and
-extension.dev MCP, pinned to one published version, with one manifest per
+the extension.dev MCP server, pinned to one published version, with one manifest per
 client. It is generated from `scripts/plugin.source.json`, and so is every
 marketplace file at the repository root.
 
@@ -117,7 +117,7 @@ codex plugin marketplace add extensiondev/skill
 
 Then install `extension-dev` from the Plugins Directory. Codex gets
 [`plugin-codex/`](plugin-codex/), the same skill with the hosted
-extension.dev MCP at `https://mcp.extension.dev/mcp`, signed in over OAuth.
+extension.dev MCP server at `https://mcp.extension.dev/mcp`, signed in over OAuth.
 
 #### Grok Build (formerly Cursor)
 
@@ -175,7 +175,7 @@ Add one line to your `AGENTS.md` (or `CLAUDE.md`):
 For any browser-extension work, read .agents/skills/browser-extension/SKILL.md before writing code or running an extension.
 ```
 
-### Pair with extension.dev MCP
+### Pair with extension.dev
 
 ```bash
 claude mcp add extension-dev -- npx -y @extension.dev/mcp

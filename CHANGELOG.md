@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The product is named extension.dev. The skill, the README and the plugin
+  manifests say "extension.dev" where they said "extension.dev MCP" as a
+  name, and "the extension.dev MCP server" where they mean the server. The
+  package `@extension.dev/mcp`, the host `mcp.extension.dev` and the server
+  name `extension-dev` stay as they are.
+
 ## 2.0.2
 
 - The plugin starts the MCP server at `@extension.dev/mcp@12.1.0`.

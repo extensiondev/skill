@@ -8,6 +8,6 @@ dependencies:
   tools:
     - type: "mcp"
       value: "extension-dev"
-      description: "extension.dev MCP"
+      description: "extension.dev"
       transport: "streamable_http"
       url: "https://mcp.extension.dev/mcp"

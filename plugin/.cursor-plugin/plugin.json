@@ -1,6 +1,6 @@
 {
   "name": "extension-dev",
-  "displayName": "extension.dev MCP",
+  "displayName": "extension.dev",
   "description": "Build, run, debug, test and ship Chrome, Firefox, Edge and Safari extensions from your AI agent.",
   "version": "2.0.2",
   "author": {

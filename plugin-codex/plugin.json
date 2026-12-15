@@ -37,7 +37,7 @@
       "interface": {
         "displayName": "extension.dev",
         "shortDescription": "Ship browser extensions",
-        "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and the hosted extension.dev MCP, which signs in to your extension.dev account to read your workspace, create projects, read and act on builds, follow release and store status, and promote a release.",
+        "longDescription": "extension.dev is the platform where browser extensions ship. This plugin gives an agent the browser-extension skill (cross-browser manifest rules, the silent failures that cost the most time, debugging against a live browser, store listings and submissions) and the hosted extension.dev MCP server, which signs in to your extension.dev account to read your workspace, create projects, read and act on builds, follow release and store status, and promote a release.",
         "developerName": "extension.dev",
         "category": "Developer Tools",
         "capabilities": [

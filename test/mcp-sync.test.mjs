@@ -857,7 +857,7 @@ test(
   },
 );
 
-const SERVER_DISPLAY_NAME = "extension.dev MCP";
+const SERVER_DISPLAY_NAME = "extension.dev";
 
 test("the skill calls the server by the name the MCP gives itself", () => {
   if (mcpRepo && existsSync(join(mcpRepo, "server.json"))) {
@@ -877,7 +877,7 @@ test("the skill calls the server by the name the MCP gives itself", () => {
   for (const [place, text] of Object.entries(places)) {
     assert.ok(text.includes(SERVER_DISPLAY_NAME), `${place} never names the server "${SERVER_DISPLAY_NAME}"`);
     assert.ok(
-      !/extension\.dev MCP server|Extension\.js MCP|\[MCP server\]|\(MCP server\)/i.test(text),
+      !/extension\.dev MCP(?! server)|Extension\.js MCP|\[MCP server\]|\(MCP server\)/i.test(text),
       `${place} calls the server something other than "${SERVER_DISPLAY_NAME}"`,
     );
   }

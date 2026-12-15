@@ -16,7 +16,7 @@ npx -y skills-ref validate skills/browser-extension
 
 `npm test` blocks the network and skips the live reads. `npm run test:live` runs them against the registry catalog and npm.
 
-The sync suites read an Extension.js checkout and an extension.dev MCP checkout. Point `EXTENSION_JS_REPO` and `EXTENSION_DEV_MCP_REPO` at them, or clone them as sibling directories; without them those cells skip locally and fail in CI.
+The sync suites read an Extension.js checkout and an extension.dev MCP server checkout. Point `EXTENSION_JS_REPO` and `EXTENSION_DEV_MCP_REPO` at them, or clone them as sibling directories; without them those cells skip locally and fail in CI.
 
 The `plugin/` and `plugin-codex/` folders are built from the source. After you edit the skill, run `npm run plugin:build` and commit the result; `npm run plugin:check` fails when they differ.
 
