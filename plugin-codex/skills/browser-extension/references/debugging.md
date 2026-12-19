@@ -144,9 +144,9 @@ MCP equivalents: `extension_open`, `extension_eval`,
 
 Replayed triggers carry no user gesture: `activeTab` is not granted and the
 result reports `gesture: false` (plus a warning when the manifest declares
-`activeTab`). For a click that grants `activeTab` on Chromium,
-`extension_open` with `surface: "popup"` and `toolbarClick: true` runs
-Chrome's own toolbar action in a session `extension_dev` or `extension_start`
+`activeTab`). For a click that grants `activeTab` on Chromium or Firefox,
+`extension_open` with `surface: "popup"` and `toolbarClick: true` runs the
+browser's own toolbar action in a session `extension_dev` or `extension_start`
 launched; the answer says `gesture: "simulated-toolbar-click"`.
 
 ## Trusted input (`extension_element_act`)

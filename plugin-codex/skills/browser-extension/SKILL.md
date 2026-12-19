@@ -212,8 +212,8 @@ The platform fails silently when you get one of these wrong.
 9. **`activeTab` only works from a real user gesture** (toolbar click, context
    menu, keyboard command, omnibox). A button inside a popup or side panel
    is not one, and replayed triggers carry none (`gesture: false`). On
-   Chromium, `extension_open` with `toolbarClick: true` simulates the
-   toolbar click, which grants it. `permissions.request()` is
+   Chromium and Firefox, `extension_open` with `toolbarClick: true`
+   simulates the toolbar click, which grants it. `permissions.request()` is
    gesture-bound too: call it in the click handler of the page the person
    clicked, before any `await`.
 10. **`chrome.action` needs an `"action"` key in the manifest**, even an empty
