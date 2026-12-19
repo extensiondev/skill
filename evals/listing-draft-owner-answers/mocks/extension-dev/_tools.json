@@ -50,7 +50,7 @@
               "boolean",
               "array"
             ],
-            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
+            "description": "true or [\"chrome\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",

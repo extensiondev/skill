@@ -47,6 +47,7 @@
       "raw.githubusercontent.com",
       "api.github.com",
       "codeload.github.com",
+      "github.com",
       "registry.npmjs.org",
       "us.i.posthog.com",
       "clients2.google.com",
@@ -84,7 +85,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@extension.dev/mcp@12.3.3"
+        "@extension.dev/mcp@12.4.0"
       ],
       "env": {
         "EXTENSION_DEV_NO_SKILL": "1",

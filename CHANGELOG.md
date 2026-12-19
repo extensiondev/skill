@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The plugins pin `@extension.dev/mcp` 12.4.0 and declare `github.com`, which
+  the server now reaches. The skill teaches `extension_source_read` and
+  `extension_source_write` for a project whose source is stored on
+  extension.dev.
+
 - The plugins pin `@extension.dev/mcp` 12.3.3, which takes a project's files on
   create and asks one approval for the create, its files and a preview link.
 

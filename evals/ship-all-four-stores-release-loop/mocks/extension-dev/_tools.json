@@ -30,7 +30,7 @@
     },
     {
       "name": "extension_release_read",
-      "description": "Read a project's channels, builds, stores, history, rollout and listings on extension.dev, read-only; with stores, waitSeconds waits for a review or signing change. Answers the sections include names; extension_release_promote moves a channel, extension_submit acts on stores, extension_approvals_request asks.",
+      "description": "Read a project's channels, builds, stores, history, rollout and listings on extension.dev, read-only; waitSeconds waits on a store review or signing. Answers the sections include names; extension_release_promote moves a channel, extension_submit acts on stores, extension_approvals_request asks.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -45,10 +45,11 @@
                 "runs",
                 "rollout",
                 "cut",
-                "listing"
+                "listing",
+                "audience"
               ]
             },
-            "description": "releases: channels, builds; stores: submissions, reviews; history, runs: owner only; rollout: Chrome; cut: would a release PR build; listing: listings, gaps.",
+            "description": "releases: channels, builds; stores: submissions, reviews; history, runs: owner only; rollout: Chrome; cut: would a release PR build; listing: listings, gaps; audience: who has which build, next step.",
             "default": [
               "releases",
               "stores"
@@ -69,15 +70,15 @@
                 "safari"
               ]
             },
-            "description": "stores: re-read these stores now (once per 2m)."
+            "description": "stores: re-read now (once per 2m)."
           },
           "waitSeconds": {
             "type": "number",
-            "description": "stores: seconds to wait for a submission's review or signing state to change, read every 30s (with refresh, the check too), 0 to 600 (omitted: 0); hosted waits at most 45 and warns."
+            "description": "stores: seconds to wait for a review or signing change, read every 30s (with refresh, the check too), 0 to 600 (omitted: 0); hosted waits at most 45 and warns."
           },
           "submissionId": {
             "type": "string",
-            "description": "stores: one submission by id or 8-character prefix."
+            "description": "stores: one submission by id or 8-char prefix."
           },
           "store": {
             "type": "string",
@@ -163,7 +164,7 @@
               "boolean",
               "array"
             ],
-            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
+            "description": "true or [\"chrome\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",
@@ -184,6 +185,7 @@
             "enum": [
               "submit",
               "sync-listing",
+              "patch-listing",
               "cancel",
               "rollout",
               "release",
@@ -195,7 +197,7 @@
               "mint-signing",
               "listing-visibility"
             ],
-            "description": "An act with no approvalId runs only on an owner's approval of that exact act: it answers the approval link, or a client showing the link holds the call until approved; extension_submission_read answers 'preflight', 'status'. submit: buildSha to the stores. sync-listing: listing from STORE.md. publish (alias review): draft to review. release (Safari): approved version on sale. cancel: withdraw from review. rollout: raise Chrome's staged rollout. configure-store: storeSettings. connect: page where the person gives the key. first-submission: a store's first listing. mint-signing (Safari): bundle id, certificates and profiles. listing-visibility: hidden.",
+            "description": "An act with no approvalId runs only on an owner's approval of that exact act: it answers the approval link, or a client showing the link holds the call until approved; extension_submission_read answers 'preflight', 'status'. submit: buildSha to the stores. sync-listing: listing from STORE.md. patch-listing: named fields. publish (alias review): draft to review. release (Safari): approved version on sale. cancel: withdraw from review. rollout: raise Chrome's staged rollout. configure-store: storeSettings. connect: page where the person gives the key. first-submission: a store's first listing. mint-signing (Safari): signing assets. listing-visibility: hidden.",
             "default": "submit"
           },
           "project": {
@@ -248,14 +250,18 @@
           },
           "useBuild": {
             "type": "string",
-            "description": "sync-listing: a completed build's sha for icons."
+            "description": "sync-listing: build sha for icons."
+          },
+          "listing": {
+            "type": "object",
+            "description": "patch-listing fields."
           },
           "detail": {
             "type": [
               "boolean",
               "array"
             ],
-            "description": "true or [\"chrome\", \"safari.subtitle\"]: those readiness rows in full."
+            "description": "true or [\"chrome\"]: those readiness rows in full."
           },
           "api": {
             "type": "string",
@@ -269,11 +275,11 @@
               "edge",
               "safari"
             ],
-            "description": "cancel, rollout (default chrome), release (safari), configure-store (required)."
+            "description": "cancel, rollout, release, configure-store: the one store."
           },
           "storeSettings": {
             "type": "object",
-            "description": "configure-store: only what changes; a publishing mode asks approval; no credentials; Safari release mode is STORE.md's `- Release:` line; TestFlight contact: betaReviewContactName, Email, Phone."
+            "description": "configure-store: only what changes; a publishing mode asks approval; Safari release mode is STORE.md's `- Release:` line; TestFlight contact: betaReviewContactName, Email, Phone."
           },
           "submissionId": {
             "type": "string",
@@ -281,11 +287,11 @@
           },
           "buildNumber": {
             "type": "integer",
-            "description": "Safari publish, release: TestFlight build number (default newest)."
+            "description": "Safari publish, release: build number; default newest."
           },
           "deployPercentage": {
             "type": "number",
-            "description": "rollout: new user share, 1 to 100, above current."
+            "description": "rollout: new user share, 1 to 100."
           },
           "hidden": {
             "type": "boolean",
@@ -297,7 +303,7 @@
           },
           "replace": {
             "type": "boolean",
-            "description": "connect: true replaces a working key; only if asked. first-submission: true refills a stopped or finished Chrome fill."
+            "description": "connect: true replaces a working key. first-submission: true refills a stopped or finished fill."
           },
           "waitSeconds": {
             "type": "number",

@@ -263,6 +263,15 @@ is at its project limit. A `projectPath` folder with no `package.json`,
 such as a theme that holds only `manifest.json`, is uploaded as it is: the
 platform adds a `package.json` before it builds, so do not write one.
 
+A project can also keep its source on extension.dev, with no folder on this
+machine (one made there from a template, for example). `extension_source_read`
+with `to` set to a new or empty folder pulls the stored tree, with `paths`
+reads single files, and answers the `treeSha`. `extension_source_write` sends
+changes back (`files` and `remove`, or `from` a folder) with that `treeSha` as
+`baseTreeSha`; a workspace member approves each change at the hint's link,
+then call again with `project` and the `approvalId`. It starts no build. Both
+are platform tools and need a login.
+
 Several projects in one workspace cost one approval, not two each. Both
 tools take `projects` in place of `project`:
 

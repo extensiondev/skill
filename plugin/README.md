@@ -124,7 +124,8 @@ full reference is at https://docs.extension.dev/tools/mcp.
   the extension loaded. Inspection reads that browser's DOM, console and
   storage. Page content read this way is treated as untrusted data.
 - Scaffolding fetches the template catalog from `registry.extension.land`,
-  the template archive from `codeload.github.com` and the project's
+  the template archive from `codeload.github.com` (a purpose template's
+  folder by a shallow git fetch from `github.com`) and the project's
   dependencies from `registry.npmjs.org`. Reading a template's source fetches
   its file tree from `api.github.com` and its files from
   `raw.githubusercontent.com`.
