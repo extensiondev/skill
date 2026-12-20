@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The README installs the plugin in Grok Build with one command and says what
+  to run when an earlier switched-off `extension-dev` server hides its tools.
+
 - The Codex plugin connects to the extension.dev MCP server again. Codex
   drops a server entry that carries an `extensions` block and says so only
   in its log, so the plugin installed the skill and no tools. The block

@@ -122,18 +122,33 @@ extension.dev MCP server at `https://mcp.extension.dev/mcp`, signed in over OAut
 
 #### Grok Build (formerly Cursor)
 
+```bash
+grok plugin install 'extensiondev/skill#plugin' --trust
+```
+
+`--trust` accepts the plugin's skill and MCP server up front; without it
+the command stops and asks you to add it. If the extension.dev tools are
+missing after the install, an earlier `extension-dev` server is switched
+off in `~/.grok/config.toml`, and that switches the plugin's server off
+too. `grok mcp doctor` says so, and this turns it back on:
+
+```bash
+grok mcp enable extension-dev
+```
+
 On a Teams or Enterprise plan, an admin imports the repository as a team
 marketplace: Dashboard, Plugins & MCPs, new marketplace, then paste
 `https://github.com/extensiondev/skill`. The plugin then shows under
-Customize for everyone on the team. On any plan, load it as a local plugin:
+Customize for everyone on the team.
+
+In the older Cursor app, load it as a local plugin, then restart the
+editor or run Developer: Reload Window:
 
 ```bash
 git clone https://github.com/extensiondev/skill
 mkdir -p ~/.cursor/plugins/local
 cp -R skill/plugin ~/.cursor/plugins/local/extension-dev
 ```
-
-Restart the editor, or run Developer: Reload Window.
 
 #### Copilot CLI
 

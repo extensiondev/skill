@@ -542,6 +542,7 @@ const FLAGS_OF_OTHER_TOOLS = {
 
 const README_FLAGS_BY_PROGRAM = {
   "claude plugin eval": ["--ablation", "--allow-tools", "--case", "--max-cost-usd", "--no-publish", "--scaffold"],
+  "grok plugin install": ["--trust"],
 };
 
 function cliFlags() {
