@@ -3,17 +3,7 @@
   "mcpServers": {
     "extension-dev": {
       "type": "streamable-http",
-      "url": "https://mcp.extension.dev/mcp",
-      "extensions": {
-        "com.openai": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "cimd"
-            }
-          }
-        }
-      }
+      "url": "https://mcp.extension.dev/mcp"
     }
   }
 }

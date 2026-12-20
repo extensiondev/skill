@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { generatedPaths, readSource, releasePaths, stalePaths } from "../scripts/build-plugin.mjs";
+import { codexMcpConfig, generatedPaths, readSource, releasePaths, stalePaths } from "../scripts/build-plugin.mjs";
 import { controlCases, headline, readResults, report } from "../scripts/eval-headline.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -216,8 +216,11 @@ test("Gemini CLI and Antigravity wait longer than the 20 minute build", () => {
  * keywords these two schemas use and refuses any other, so a refreshed
  * schema cannot pass by being misread. OpenAI's plugin docs put a server's
  * sign-in under `extensions["com.openai"]` inside the server entry, which
- * the specification does not allow, so that one key is set aside for the
- * Codex bundle and nothing else is. */
+ * the specification does not allow and Codex itself refuses: 0.174.0 and
+ * 0.179.0 drop the whole server and say so only in a log, so the installed
+ * plugin had the skill and no tools (walked 2026-12-20, MCP ledger 2112).
+ * The folder Codex installs carries no such key. Only the copy uploaded to
+ * OpenAI does. */
 const ANNOTATIONS = new Set(["$schema", "$id", "$defs", "title", "description"]);
 
 function schemaErrors(schema, value, rootSchema = schema, at = "$") {
@@ -266,15 +269,6 @@ function schemaErrors(schema, value, rootSchema = schema, at = "$") {
 test("the portable manifests carry only what the Agent Plugins 1.0 schemas define", () => {
   const schemas = JSON.parse(readFileSync(join(root, "test", "fixtures", "agent-plugins-1.0.0.json"), "utf8"));
   const read = (...path) => JSON.parse(readFileSync(join(root, ...path), "utf8"));
-  const withoutOpenAiSignIn = (config) => ({
-    ...config,
-    mcpServers: Object.fromEntries(
-      Object.entries(config.mcpServers).map(([name, { extensions, ...server }]) => {
-        assert.deepEqual(Object.keys(extensions ?? {}), ["com.openai"], `${name} carries the OpenAI sign-in and no other extension`);
-        return [name, server];
-      }),
-    ),
-  });
 
   assert.match(schemas.source, /^https:\/\/agent-plugins\.org\//);
   assert.match(schemas.fetched, /^\d{4}-\d{2}-\d{2}$/);
@@ -283,7 +277,7 @@ test("the portable manifests carry only what the Agent Plugins 1.0 schemas defin
     ["plugin.schema.json", read("plugin", "plugin.json")],
     ["plugin.schema.json", read("plugin-codex", "plugin.json")],
     ["mcp.schema.json", read("plugin", "mcp.json")],
-    ["mcp.schema.json", withoutOpenAiSignIn(read("plugin-codex", "mcp.json"))],
+    ["mcp.schema.json", read("plugin-codex", "mcp.json")],
   ]) {
     assert.deepEqual(schemaErrors(schemas[schema], manifest), [], `${manifest.name ?? "mcp.json"} against ${schema}`);
   }
@@ -365,9 +359,10 @@ test("the Codex bundle names only the hosted server and the shared mcp.json stay
     assert.equal(server.url, "https://mcp.extension.dev/mcp");
     assert.equal(server.command, undefined, "the Codex bundle must not launch a local server");
     assert.equal(server.args, undefined, "the Codex bundle must not launch a local server");
-    assert.equal(server.extensions?.["com.openai"]?.auth?.type, "oauth");
-    assert.equal(server.extensions["com.openai"].auth.client?.clientId, undefined);
   }
+
+  const [uploaded] = Object.values(codexMcpConfig(readSource(), { submission: true }).mcpServers);
+  assert.deepEqual(uploaded, { ...codexServers[0], extensions: { "com.openai": { auth: { type: "oauth", client: { mode: "cimd" } } } } });
   assert.ok(!existsSync(join(root, "plugin-codex", ".mcp.json")), "the Codex bundle carries no second server file");
 
   assert.deepEqual(read("plugin", "mcp.json"), {

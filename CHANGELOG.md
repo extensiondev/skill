@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-- The plugins pin `@extension.dev/mcp` 12.4.0 and declare `github.com`, which
+- The Codex plugin connects to the extension.dev MCP server again. Codex
+  drops a server entry that carries an `extensions` block and says so only
+  in its log, so the plugin installed the skill and no tools. The block
+  OpenAI asks for in a directory upload now comes from
+  `node scripts/build-plugin.mjs --submission-mcp`. The README adds the
+  `codex plugin add` step.
+
+- The plugins pin `@extension.dev/mcp` 12.4.2 and declare `github.com`, which
   the server now reaches. The skill teaches `extension_source_read` and
   `extension_source_write` for a project whose source is stored on
   extension.dev.

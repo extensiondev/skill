@@ -47,6 +47,19 @@ function launcher(source) {
   };
 }
 
+export function codexMcpConfig(source, { submission = false } = {}) {
+  return {
+    $schema: AGENT_PLUGINS_MCP_SCHEMA,
+    mcpServers: {
+      [source.server.name]: {
+        type: "streamable-http",
+        url: source.codex.server.url,
+        ...(submission ? { extensions: { "com.openai": { auth: source.codex.server.auth } } } : {}),
+      },
+    },
+  };
+}
+
 function listFiles(dir) {
   const out = [];
   const walk = (current) => {
@@ -202,16 +215,7 @@ export function renderPlugin(source) {
   );
   put(
     join(codexDir, "mcp.json"),
-    json({
-      $schema: AGENT_PLUGINS_MCP_SCHEMA,
-      mcpServers: {
-        [source.server.name]: {
-          type: "streamable-http",
-          url: source.codex.server.url,
-          extensions: { "com.openai": { auth: source.codex.server.auth } },
-        },
-      },
-    }),
+    json(codexMcpConfig(source)),
   );
 
   const skillSource = join(root, skillDir);
@@ -381,6 +385,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 
   if (args.includes("--paths")) {
     console.log(releasePaths().join(" "));
+    process.exit(0);
+  }
+
+  if (args.includes("--submission-mcp")) {
+    process.stdout.write(json(codexMcpConfig(readSource(), { submission: true })));
     process.exit(0);
   }
 

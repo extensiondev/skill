@@ -113,9 +113,10 @@ gemini extensions install https://github.com/extensiondev/skill
 
 ```bash
 codex plugin marketplace add extensiondev/skill
+codex plugin add extension-dev@extensiondev
 ```
 
-Then install `extension-dev` from the Plugins Directory. Codex gets
+Codex gets
 [`plugin-codex/`](plugin-codex/), the same skill with the hosted
 extension.dev MCP server at `https://mcp.extension.dev/mcp`, signed in over OAuth.
 
