@@ -215,7 +215,7 @@ jobs:
 
       - name: Upgrade npm for staging
         if: steps.published.outputs.already != 'true'
-        run: npm install -g npm@latest
+        run: npm install -g npm@12.2.3
 
       # npm trusted publishing refuses this repository's OIDC subject
       # (npm/cli#9969), so the run stages the tarball with a stage-only token
