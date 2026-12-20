@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The skill and the plugin README say the platform tools are listed by
+  default and ask for a login on first use. Both still said the tools stay
+  off until `--features=local,platform`, which is true only of the Claude
+  Code plugin's default option.
+
 - The README installs the plugin in Grok Build with one command and says what
   to run when an earlier switched-off `extension-dev` server hides its tools.
 

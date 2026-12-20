@@ -23,10 +23,10 @@ Prefer its two companions over guessing:
   answering from memory on anything version-specific), publishing, project
   creation and release promotion. If its `extension_*` tools are in the
   session, use them. The platform tools (login, workspaces, projects,
-  releases, builds, sharing, publishing, submission, approvals) stay off
-  until the server starts with `--features=local,platform`; the `extras`
-  group needs `extras` in `--features` too (the list and `E_TOOL_DISABLED`
-  are in [references/debugging.md](references/debugging.md)).
+  releases, builds, sharing, publishing, submission, approvals) are on by
+  default and ask for a login; `--features=local` (the Claude Code
+  plugin's default) hides them. The `extras` group needs `extras` there
+  (see [references/debugging.md](references/debugging.md)).
 - **`extension` CLI**: the local loop has a CLI path
   (`npx extension@latest <command>`), and only the local loop. The commands
   are `create`, `dev`, `start`, `preview`, `build`, `logs`, `inspect`,

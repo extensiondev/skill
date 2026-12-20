@@ -49,10 +49,10 @@ Codex:
 
 ```
 codex plugin marketplace add extensiondev/skill
+codex plugin add extension-dev@extensiondev
 ```
 
-Then install `extension-dev` from the Plugins Directory. Codex gets the
-hosted server at `https://mcp.extension.dev/mcp`, signed in over OAuth.
+Codex gets the hosted server at `https://mcp.extension.dev/mcp`, signed in over OAuth.
 
 Copilot CLI:
 
@@ -61,11 +61,19 @@ copilot plugin marketplace add extensiondev/skill
 copilot plugin install extension-dev@extensiondev
 ```
 
-Grok Build (formerly Cursor): on a Teams or Enterprise plan an admin
-imports `https://github.com/extensiondev/skill` as a team marketplace
-(Dashboard, Plugins & MCPs), and the plugin shows under Customize. On any
-plan, copy this folder to `~/.cursor/plugins/local/extension-dev` and
-reload the window.
+Grok Build (formerly Cursor):
+
+```
+grok plugin install 'extensiondev/skill#plugin' --trust
+```
+
+If the tools are missing, an earlier `extension-dev` server is switched off
+in `~/.grok/config.toml`; `grok mcp enable extension-dev` turns it back on.
+On a Teams or Enterprise plan an admin can import
+`https://github.com/extensiondev/skill` as a team marketplace (Dashboard,
+Plugins & MCPs), and the plugin shows under Customize. In the older Cursor
+app, copy this folder to `~/.cursor/plugins/local/extension-dev` and reload
+the window.
 
 Without a plugin host, the two halves install on their own:
 `npx skills add extensiondev/skill` for the skill, and
@@ -90,7 +98,7 @@ Ask in plain words. The skill turns the ask into the right chain of tools.
 
 ## Included tools
 
-The server starts with its local tools, which need no account:
+The local tools run on your machine and need no account:
 
 - Create and build: `extension_templates_read`, `extension_create`,
   `extension_feature_plan`, `extension_build`, `extension_docs_search`.
@@ -103,17 +111,17 @@ The server starts with its local tools, which need no account:
   `extension_element_act`, `extension_open`, `extension_eval`.
 
 The `extras` group is listed only when `extras` is in `--features`, as in
-`--features=local,extras`: `extension_wait`, `extension_reload`,
+`--features=local,platform,extras`: `extension_wait`, `extension_reload`,
 `extension_storage_read`, `extension_storage_write`,
 `extension_network_read`, `extension_network_stub`,
 `extension_installed_read`, `extension_analyze`, `extension_browsers_read`,
 `extension_browsers_install` and `extension_theme_verify`.
 
 Publishing, store submission and releases are platform tools on
-extension.dev. They stay off until the server starts with
-`--features=local,platform`, and they ask for a login the first time. In
-Claude Code, pick `local,platform` in the plugin's Tools option instead. The
-full reference is at https://docs.extension.dev/tools/mcp.
+extension.dev. The server lists them by default and they ask for a login the
+first time; `--features=local` leaves them out. Claude Code starts with the
+local tools alone: pick `local,platform` in the plugin's Tools option to add
+them. The full reference is at https://docs.extension.dev/tools/mcp.
 
 ## What it runs, sends and fetches
 
@@ -139,8 +147,8 @@ full reference is at https://docs.extension.dev/tools/mcp.
   `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` or
   `packages.microsoft.com`.
 - The platform tools (login, builds, publish, store submission, release
-  promotion) stay off until the server starts with
-  `--features=local,platform`. They talk to `www.extension.dev` and
+  promotion) ask for a login the first time, and `--features=local` leaves
+  them out. They talk to `www.extension.dev` and
   `mcp.extension.dev` with the token the login flow stores, and send a
   per-install id header. A store submission or a stable promotion never runs
   without a human approval. Connecting a store account downloads the

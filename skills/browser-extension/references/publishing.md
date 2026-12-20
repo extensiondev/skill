@@ -41,7 +41,7 @@ same and each step keeps its tool's name.** Say `extension_publish` makes
 the build link, `extension_preview_web` the emulator link and
 `extension_submit` sends to the stores and signs the unlisted Firefox
 build, and say the extension.dev MCP server has to be connected, with the
-platform tools on (`--features=local,platform`), before you can run them.
+platform tools on (the default; `--features=local` hides them), before you can run them.
 Never describe the steps without their tools, and never put a shell
 command in a tool's place: project creation, the emulator link and store
 submission have no CLI command, and `extension publish` (Publishing to
