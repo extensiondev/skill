@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@extension.dev/mcp@12.4.3"
+        "@extension.dev/mcp@12.4.4"
       ],
       "env": {
         "EXTENSION_DEV_NO_SKILL": "1"
