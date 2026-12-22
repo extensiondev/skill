@@ -301,7 +301,7 @@ A short ask means the whole chain on its right.
 | "Create a popup extension with React" / "Build an extension that ..." | Scaffold from the matching template, install, edit what it wrote | `extension_templates_read`, `extension_create` |
 | "Add an options page" / "Add a side panel" / "Add a content script" | Plan the surface, write what the plan says, validate, run | `extension_feature_plan`, then `extension_manifest_validate`, `extension_dev` |
 | "Run my extension" | One call that waits until ready and answers with the first logs | `extension_dev` |
-| "Show me what it renders" | Read the live DOM, not the source; a .png for the pixels | `extension_dom_snapshot`, `extension_screenshot` |
+| "Show me what it renders" | Read the page outline, not the source; a .png for pixels | `extension_dom_snapshot`, `extension_screenshot` |
 | "Does it work?" / "Check it" | State expectations and read verdicts | `extension_assert` |
 | "Reload it" / "Set X in storage" | Act through the control channel; never turn on `allowEval` for this | `extension_reload`, `extension_storage_write`, `extension_open` |
 | "Click Save in the popup, then read the status line" | Real input on one selector, then read it back | `extension_open`, `extension_element_act`, `extension_element_read` |

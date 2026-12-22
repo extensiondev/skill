@@ -101,6 +101,15 @@ Options, as `extension inspect --help` prints them:
 MCP: `extension_inspect` (CDP-backed deep reader) and `extension_dom_snapshot`
 (agent bridge, works without CDP, addresses a surface by name).
 
+Read a page with its outline first: `extension inspect --include outline
+--output json` (MCP: `extension_dom_snapshot` with `include: ["outline"]`,
+Extension.js 4.5.2 or later). It answers one line per control, landmark,
+heading and text block, each with a ref such as `@e12`, and needs no debug
+port. A long page is cut to 20000 characters (`--max-chars`, MCP `maxBytes`)
+and its last line names the biggest containers left out; read one with
+`--root @e1` (MCP `within: "@e1"`). Refs restart at `@e1` after a reload, and
+`extension_element_act` takes refs from `include: ["elements"]`, not these.
+
 ## Unified logging (`--logs`)
 
 Streams console output from every extension context (background, content
