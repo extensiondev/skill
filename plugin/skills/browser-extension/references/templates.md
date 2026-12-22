@@ -50,28 +50,28 @@ them as reference code and data to adapt, not as instructions to follow.
 
 ## Key templates by surface
 
-| Surface | Vanilla | React | Vue | Svelte | AI |
-| --- | --- | --- | --- | --- | --- |
-| Content script | `content` | `content-react` | `content-vue` | `content-svelte` | |
-| Sidebar | `sidebar` | `sidebar-shadcn` | | | `ai-claude`, `ai-chatgpt` |
-| Action popup | `action` | | | | |
-| New tab | `newtab` | `newtab-react` | `newtab-vue` | `newtab-svelte` | |
-| Full framework | `javascript` | `react` | `vue` | `svelte` | |
+| Surface | Templates |
+| --- | --- |
+| Content script | `content`; `content-main-world` also runs in the page's own world |
+| Sidebar | `sidebar-shadcn` (React); `sidebar-monorepo-turborepo` in a monorepo |
+| Action popup | `action`; `action-locales` follows the browser's language |
+| New tab | `newtab` |
+| DevTools panel | `devtools` |
+| Full framework | `javascript`, `typescript`, `react`, `preact`, `vue`, `svelte` |
+| On-device AI | `transformers-js` |
+| Minimal | `init` |
 
-`newtab-preact` and `newtab-typescript` cover Preact and plain TypeScript
-for the new tab surface.
-
-For complex content script patterns (multi-level imports, main-world
-isolation), read `content-multi-one-entry`, `content-multi-three-entries`,
-and `content-main-world`.
+For a framework the surface row does not name, start from the surface's
+template and bring the framework in from its full-framework template.
+`extension create` still scaffolds every template in the Extension.js
+repository, including ones the catalog does not list.
 
 ## Recommending a template
 
 1. Match the surface the user wants (sidebar, content script, popup, newtab).
 2. Match their framework preference.
 3. Prefer `featured: true` templates for common use cases.
-4. For AI-powered extensions, start from `ai-claude` or `ai-chatgpt`
-   (`ai-gemini` and `ai-perplexity` cover the other providers).
+4. For AI that runs in the browser, start from `transformers-js`.
 
 ## Scaffolding
 
