@@ -105,9 +105,9 @@ Read a page with its outline first: `extension inspect --include outline
 --output json` (MCP: `extension_dom_snapshot` with `include: ["outline"]`,
 Extension.js 4.5.2 or later). It answers one line per control, landmark,
 heading and text block, each with a ref such as `@e12`, and needs no debug
-port. A long page is cut to 20000 characters (`--max-chars`, MCP `maxBytes`)
-and its last line names the biggest containers left out; read one with
-`--root @e1` (MCP `within: "@e1"`). Refs restart at `@e1` after a reload, and
+port. A long page is cut to 20000 characters (MCP `maxBytes` changes it)
+and its last line names the biggest containers left out; read one with MCP
+`within: "@e1"`. Refs restart at `@e1` after a reload, and
 `extension_element_act` takes refs from `include: ["elements"]`, not these.
 
 ## Unified logging (`--logs`)
