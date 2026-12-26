@@ -326,50 +326,6 @@ save time:
   Extension.js CLI, the template cache), which is useful before any project
   exists.
 
-## Auditing a package (inspect.extension.dev)
-
-inspect.extension.dev reads an extension package and reports what it
-finds, with a permanent link to the result. Use it when
-the person wants an audit of a package they already hold (their own build, a
-.crx or .zip someone sent them), not a running dev session. For a live
-session, use the sections above.
-
-The package comes from the person's disk: inspect and www.extension.dev
-fetch nothing from a store. The agent drives the person's own browser,
-signed in to extension.dev, and sets the file on the page.
-
-### The recipe
-
-1. Open `https://inspect.extension.dev/chromium` in a fresh tab of a browser
-   signed in to extension.dev.
-2. Set one file on `input[type=file][accept=".zip,.crx"]`: one .zip or .crx
-   per tab. An unpacked folder goes on the `webkitdirectory` input instead.
-3. Wait for `data-inspect-read="ready"` on the page root. The attribute moves
-   `idle`, `loading`, `ready`; `store-listing` and `error` are its other
-   values. In a background tab the read took about 10 seconds, so wait on the
-   attribute, never on a fixed delay.
-4. Wait for `[data-testid="stored-result-save"][data-content-sha256]`. The
-   attribute holds the package's content hash.
-5. Click that button once, then wait on the same button for one of two
-   attributes:
-   - `data-result-link`: the permanent address,
-     `https://inspect.extension.dev/chromium?result=<content>.<result>`;
-   - `data-refused`: the save was refused. Its documented values are
-     `signed-out`, `in-page`, `full`, `yours-full`, `limited` and
-     `unavailable`. Report the value as the reason; do not retry blindly.
-6. Give the person the link. The public copy is
-   `https://www.extension.dev/inspect/results/<content>.<result>`; it is not
-   indexed by search engines.
-
-A tab that has read a package has no file input left, so open a fresh tab
-for the next package.
-
-### Withdrawing a result
-
-The saved result has a Withdraw control. It asks for confirmation, then
-removes the result, and the public copy answers 404 from then on. Withdraw
-only when the person asks for it.
-
 ## Other tools
 
 - `extension_docs_search` (MCP, free, no login): looks a fact up in the
