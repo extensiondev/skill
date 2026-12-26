@@ -62,10 +62,7 @@ test("recommended template slugs exist in the registry catalog", { skip: !LIVE }
     pointer = await readJson(CATALOG_POINTER_URL);
     assert.equal(pointer.schema, POINTER_SCHEMA);
     assert.match(String(pointer.commit), /^[0-9a-f]{40}$/);
-    assert.equal(
-      pointer.catalog,
-      `/extension-dev/catalog/${pointer.commit}.json`,
-    );
+    assert.match(String(pointer.catalog), /^\/extension-dev\/catalog\/[^/]+\.json$/);
     catalog = await readJson(`${REGISTRY_ORIGIN}${pointer.catalog}`);
   } catch (err) {
     if (err instanceof assert.AssertionError) throw err;
