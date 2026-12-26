@@ -8,7 +8,8 @@ where that paperwork lives, so resubmissions never reinvent it.
 
 It has a second job: a store submission through extension.dev reads it
 automatically and attaches the fields the store APIs accept. Everything else
-stays a copy-paste reference for the dashboard forms.
+goes in through the guided first submission or the console's Stores page,
+which fill the store's forms in the owner's own account.
 
 **Every data-use and privacy answer is the owner's.** Each one is a
 declaration the owner certifies to the store, and a wrong one is a policy
@@ -75,6 +76,11 @@ These rules hold on both paths:
   | App Store privacy | the App Privacy answers in App Store Connect |
   | App Store age rating | the App Store age rating questionnaire |
   | App Store content rights | the App Store content rights declaration |
+
+  The column says where each store keeps the question, for the owner's
+  information. The owner answers in chat or on the console's first
+  submission sheet, and the guided first submission puts the answer on the
+  store's form; never send the owner to the store's site to answer it.
 
 - **The reply carries one block per owner row.** Each block has three
   parts: the row, where that store asks it (the draft's `asks`, carried
@@ -332,8 +338,9 @@ owner's account. Owner-written or absent.
 
 **Decide-once rows.** `firefox.add_on_id` (`browser_specific_settings.gecko.id`),
 `safari.bundle_identifiers`, the App Store name, the Chrome item, the Edge
-product and the app record are created once by hand where the store demands
-it and recorded once in store settings; the bring list marks them
+product and the app record are created once by the guided first submission
+(`extension_submit {action: "first-submission"}`, or the console's Stores
+page) and recorded once in store settings; the bring list marks them
 `decideOnce`.
 
 The Firefox row is the one you fill before the owner asks: when the
@@ -363,8 +370,9 @@ PNG satisfies every store's screenshot row at once:
    image rows that remain, read back from the platform.
 
 The Safari push uploads the record's screenshots to App Store Connect;
-Chrome's go into `pasteInDashboard` (Google's API takes no listing); the AMO
-Developer Hub and Partner Center take them on their own sites. The console's "Add screenshots"
+Chrome's and Edge's go in through the guided first submission, which
+attaches them in the owner's account (Google's API takes no listing); the
+Firefox first listing attaches its previews. The console's "Add screenshots"
 verb writes the same record. A theme has no page to capture: its 1280x800
 screenshot comes from themes.extension.dev, or is a 1280x800 PNG with no
 transparency in `store/screenshots/chrome/`, which `sync-listing` picks up.
@@ -489,16 +497,16 @@ line:
 ## What each store asks for
 
 The console's submission page and store card render the same rows as "What
-<store> asks for". Required inputs first; the console, the store's dashboard
+<store> asks for". Required inputs first; the console, the guided first submission
 or a store setting take the ones no STORE.md line can; screenshots go
 through the Screenshots door.
 
 | Store | Required | Optional |
 | --- | --- | --- |
-| Chrome Web Store | Connected developer account and the item created once on the dashboard (console); `- Name:` (up to 75 characters); `- Summary:` (up to 132); `- Description:` (up to 16,000); `- Category:`; store icon (128x128 px PNG, from the manifest icons); screenshots (1 to 5, 1280x800 or 640x400 px, JPEG or 24-bit PNG, no alpha; the Screenshots door); `### Single purpose`; `### Permissions justification` (one reason per permission and per host, content script matches included); data usage disclosures and the remote code answer (dashboard Privacy tab); language (dashboard Store listing tab); `- Visibility:` (dashboard Distribution tab; a new item starts Public) | `- Privacy policy URL:` (required when the extension handles user data); `- Homepage:`; small promo tile 440x280 px, marquee promo tile 1400x560 px and a YouTube URL (dashboard); test instructions (dashboard Test instructions tab) |
+| Chrome Web Store | Connected developer account and the item created once by the guided first submission (console); `- Name:` (up to 75 characters); `- Summary:` (up to 132); `- Description:` (up to 16,000); `- Category:`; store icon (128x128 px PNG, from the manifest icons); screenshots (1 to 5, 1280x800 or 640x400 px, JPEG or 24-bit PNG, no alpha; the Screenshots door); `### Single purpose`; `### Permissions justification` (one reason per permission and per host, content script matches included); data usage disclosures and the remote code answer (the owner's answers; the guided first submission fills the Privacy tab); language (guided first submission); `- Visibility:` (the guided first submission sets the Distribution tab; a new item starts Public) | `- Privacy policy URL:` (required when the extension handles user data); `- Homepage:`; small promo tile 440x280 px, marquee promo tile 1400x560 px and a YouTube URL (guided first submission); test instructions (guided first submission) |
 | Firefox Add-ons | Firefox Add-ons JWT issuer and secret (console); `browser_specific_settings.gecko.id` in the manifest (decide once); distribution channel (store setting; unset reads as unlisted); `data_collection_permissions` in the manifest (never prefilled); source code archive for a bundled build (store setting) with the build steps in `### Reviewer notes`; `### Reviewer notes`; `- Name:` (up to 50); `- Summary:` (up to 250); `- Description:`; `- Category:` (1 to 2); `- Support email:`; add-on icon (128x128 px or larger, from the manifest icons) | `- License:` (only for a listed version, which Firefox Add-ons refuses without one); screenshots (1280x800 px reads best; the Screenshots door); `- Homepage:`; `- Privacy policy URL:` (required when the add-on collects or transmits user data); `### Release notes` |
-| Edge Add-ons | Publish API client id and key and the product created once by hand (console); `- Name:` (up to 45, from the manifest); `- Summary:` (up to 250); `- Description:` (up to 10,000); `- Category:`; store logo 300x300 px PNG (Partner Center, resized on this machine from the largest manifest icon); screenshots (up to 10, 640x480 or 1280x800 px; at least 1 here; the Screenshots door); `- Support email:`; privacy policy requirements and mature content (Partner Center) | `- Privacy policy URL:` (mandatory when the extension handles personal information); `- Homepage:`; `- Search terms:` (up to 7); `### Certification notes`; small 440x280 px and large 1400x560 px promotional tiles and a YouTube URL (Partner Center) |
-| App Store (Safari) | App Store Connect API key with the App Manager role (console); two bundle identifiers, `<bundle id>` and `<bundle id>.extension` (store setting; decide once); two distribution certificates and two provisioning profiles (console: Mint signing assets); the app record created once on the App Store Connect website (name, primary language, bundle ID, SKU); `- Name:` (up to 30); `- Description:` (up to 4,000); `- Category:` (error 90242 without it); support URL (the project's feedback URL); `- Privacy policy URL:` (every app); screenshots (1 to 10 macOS screenshots at exactly 1280x800, 1440x900, 2560x1600 or 2880x1800 px, RGB with no alpha channel, showing the extension running in Safari; the Screenshots door); app icon (1024x1024 px, stamped from the largest manifest icon); age rating (none by default, `### Age rating` bullets override); content rights (listing push); `- Review contact name|email|phone:` and `### Reviewer notes` under `## Safari`; App Privacy answers (App Store Connect only); price and availability (listing push) | `- Summary:` as the subtitle (up to 30); `- Search terms:` as keywords (up to 100 characters); `- Homepage:` as the marketing URL; `### Release notes` as What's New |
+| Edge Add-ons | Publish API client id and key and the product created once by the guided first submission (console); `- Name:` (up to 45, from the manifest); `- Summary:` (up to 250); `- Description:` (up to 10,000); `- Category:`; store logo 300x300 px PNG (guided first submission, resized on this machine from the largest manifest icon); screenshots (up to 10, 640x480 or 1280x800 px; at least 1 here; the Screenshots door); `- Support email:`; privacy policy requirements and mature content (the owner's answers; guided first submission) | `- Privacy policy URL:` (mandatory when the extension handles personal information); `- Homepage:`; `- Search terms:` (up to 7); `### Certification notes`; small 440x280 px and large 1400x560 px promotional tiles and a YouTube URL (guided first submission) |
+| App Store (Safari) | App Store Connect API key with the App Manager role (console); two bundle identifiers, `<bundle id>` and `<bundle id>.extension` (store setting; decide once); two distribution certificates and two provisioning profiles (console: Mint signing assets); the app record created once by the guided first submission (name, primary language, bundle ID, SKU); `- Name:` (up to 30); `- Description:` (up to 4,000); `- Category:` (error 90242 without it); support URL (the project's feedback URL); `- Privacy policy URL:` (every app); screenshots (1 to 10 macOS screenshots at exactly 1280x800, 1440x900, 2560x1600 or 2880x1800 px, RGB with no alpha channel, showing the extension running in Safari; the Screenshots door); app icon (1024x1024 px, stamped from the largest manifest icon); age rating (none by default, `### Age rating` bullets override); content rights (listing push); `- Review contact name|email|phone:` and `### Reviewer notes` under `## Safari`; App Privacy answers (the owner's; the guided first submission fills them); price and availability (listing push) | `- Summary:` as the subtitle (up to 30); `- Search terms:` as keywords (up to 100 characters); `- Homepage:` as the marketing URL; `### Release notes` as What's New |
 
 ## What gets submitted automatically
 
@@ -512,7 +520,8 @@ submission; explicit flags or config values win over the file:
 | Edge | Certification notes | Edge submission `notes` |
 
 The Chrome Web Store accepts no listing metadata over its API, so the whole
-Chrome section is dashboard-only. Its shape mirrors the `CHROMEWEBSTORE.md`
+Chrome section goes in through the guided first submission, which fills the
+item's tabs in the owner's account. Its shape mirrors the `CHROMEWEBSTORE.md`
 convention other agent tooling expects, so an agent looking for that file's
 sections finds them here.
 
@@ -530,12 +539,11 @@ copy of the Chrome section and keep it out of the zip.
 What that means in practice:
 
 - `sync-listing` for Chrome records the listing on extension.dev and sends
-  nothing to Google. It answers `listing-recorded` with
-  `value.stores.chrome.pasteInDashboard`: each field with its dashboard tab
-  (Store listing, Privacy, Distribution, Test instructions) and the
-  `STORE.md` line to paste from, or the extension.dev listing record for the
-  screenshots.
-  The owner pastes them in the item's dashboard.
+  nothing to Google, whose API takes no listing. The guided first
+  submission fills the item's Store listing, Privacy, Distribution and Test
+  instructions tabs from that record in the owner's account, and
+  `first-submission: true` refills a finished fill after a listing change.
+  The owner never pastes fields on the store's site.
 - The preflight reads every dashboard-only Chrome field as `unknown`, with
   its tab and the item's dashboard address, never as `have`. Google's API
   answers the item's review state, nothing on the listing.

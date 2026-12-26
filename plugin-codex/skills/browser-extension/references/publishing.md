@@ -123,8 +123,12 @@ from the zip.
 
 A submission reads `STORE.md` automatically and sends the fields the store
 APIs accept: Firefox reviewer and release notes, and Edge certification
-notes. Chrome listing fields are dashboard-only by store policy and stay
-copy-paste.
+notes. Google's API takes no Chrome listing field, so
+`extension_submit {action: "first-submission", store: "chrome"}` fills the
+item's Store listing, Privacy, Distribution and Test instructions tabs from
+`STORE.md` in a guided window in the owner's own account; the owner only
+signs in. The project's Stores page in the console carries the same first
+submission. Never hand the owner a list of fields to paste on a store site.
 
 ## Store accounts and credentials
 
@@ -132,22 +136,30 @@ Full walkthroughs with portal paths live on the docs site under
 "Publish to the stores" (extension.js.org/docs/publishing). The load-bearing
 facts:
 
-Account prerequisites (none of the store APIs can create the first listing
-where noted; the first upload is manual):
+Keeping and submitting go through extension.dev, never the stores' own
+sites. The only store steps the owner takes are one-time account steps,
+said once as such:
 
-- Chrome: register at the CWS Developer Dashboard (one-time $5 fee). The API
-  cannot create a new item; upload the first zip by hand in the dashboard.
-  The 32-character extension ID only exists after that upload.
+- Chrome: a Chrome Web Store developer account (one-time $5 fee). Google's
+  API cannot create a new item, so the guided first submission
+  (`extension_submit {action: "first-submission", store: "chrome"}`, or the
+  console's Stores page) creates it and uploads the first zip in the
+  owner's account. The 32-character extension ID exists after that and is
+  recorded in the store settings.
 - Firefox: a Firefox Add-ons developer account plus acceptance of the
   Firefox Add-on Distribution Agreement; the API key page stays locked
-  until accepted.
+  until accepted. The first listing is one API call from extension.dev.
 - Edge: Partner Center enrollment in the Microsoft Edge program (free).
   There is no create-product API and the Product ID is always required, so
-  the product must be created with a first manual Partner Center submission.
+  the guided first submission creates the product in the owner's account.
 
-Credential shapes and portals:
+Connect each store with `extension_submit {action: "connect", store}` or
+the project's Stores page in the console: the guided connect opens the
+store's key page in the owner's account and records what it shows, so
+nothing is copied by hand. The shapes below are for reading what was saved
+and for keys the owner already holds:
 
-- Chrome: publisher UUID (from chrome.google.com/webstore/devconsole/<UUID>)
+- Chrome: publisher UUID (the UUID in the dashboard address)
   plus either a GCP service account JSON (grant its email under dev console >
   Account; preferred, no expiry, and nothing has to be minted) or the OAuth
   trio: Desktop-app client ID (`123.apps.googleusercontent.com`), client
@@ -158,7 +170,8 @@ Credential shapes and portals:
   the OAuth consent screen is in Testing status, Google revokes the refresh
   token after 7 days. Prefer the service account and skip the trio.
 - Firefox: JWT issuer (`user:12345678:987`) and JWT secret (64 hex, shown
-  once) from addons.mozilla.org/developers/addon/api/key/. Listed channel
+  once), which the guided connect reads from the Firefox Add-ons API key
+  page. Listed channel
   requires an existing add-on GUID. Unlisted with an empty GUID creates a
   NEW add-on; copy the assigned GUID back into the store settings after the
   first submission, or every later empty-GUID submission creates another
@@ -169,9 +182,8 @@ Credential shapes and portals:
   upload until a release channel is saved in the store settings, because
   an unlisted upload of a listed add-on burns the version number, and the
   refusal holds while Firefox Add-ons cannot be read.
-- Edge: Client ID (GUID) and API key from the Partner Center Publish API
-  page (partner.microsoft.com/dashboard/microsoftedge/publishapi, "Turn on
-  API" / "+ New API key"). This is the current ApiKey model, not an Azure AD
+- Edge: Client ID (GUID) and API key, which the guided connect creates on
+  the Partner Center Publish API page. This is the current ApiKey model, not an Azure AD
   client secret. Keys expire about every 72 days; rotate before then. The
   Product ID is the lowercase GUID from the product's Extension Identity
   section, not the uppercase public Store ID.
