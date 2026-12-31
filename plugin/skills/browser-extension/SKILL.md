@@ -114,7 +114,7 @@ Prefer its two companions over guessing:
    order.** With no project yet, `extension_project_create`, then
    `extension_auth_login`. Then `extension_publish`: on a private project
    it returns a build link that pins one build and expires at
-   `value.link.expiresAt` (tell the person that date). A project made
+   `value.link.expiresAt` (say the hours or days left, not a clock). A project made
    public in its extension.dev project settings (not the GitHub repository),
    or a channel marked public, also gets a channel link that always opens
    the newest build. On a public project, or a public channel, send the channel link.

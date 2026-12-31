@@ -12,8 +12,10 @@ order, and the agent offers to run each step itself:
 2. `extension_publish`. It returns the link to hand to testers, reviewers
    and clients, a page on extension.dev with a download and a run command
    per browser. On a private project, `extension_publish` returns a build
-   link that pins one build and expires at `value.link.expiresAt`; tell
-   the person that date, not the plan policy. A project made public in its
+   link that pins one build and expires at `value.link.expiresAt`; in
+   chat, say how many hours or days it has left, never a clock time and
+   never the plan policy. `value.tellThem`, the message for testers, keeps
+   the day it stops working. A project made public in its
    extension.dev project settings (not the GitHub repository) also gets a
    channel link that always opens the newest build and never expires. A
    channel a workspace owner or admin marks public with its audience
